@@ -32,11 +32,20 @@ export async function loadAdmin() {
     const { data: ls } = await db.from("listings").select("id,title").in("id", ids);
     titles = Object.fromEntries((ls || []).map((l) => [l.id, l.title]));
   }
+  let people = {};
+  const sids = [...new Set((reqs || []).map((r) => r.student_id))];
+  if (sids.length) {
+    const { data: ps } = await db.from("profiles").select("id,full_name,phone").in("id", sids);
+    people = Object.fromEntries((ps || []).map((p) => [p.id, p]));
+  }
   $("adminReqs").innerHTML = (reqs || []).length
     ? reqs.map((r) => `<div class="req">
         <b>${esc(titles[r.listing_id] || T.js.admin_08)}</b>
         <span class="tag ${r.status}">${reqLabels[r.status] || r.status}</span>
         <div class="date">${fmtDate(r.created_at)}</div>
+        ${people[r.student_id] ? `<div class="who">${esc(people[r.student_id].full_name || "")}${people[r.student_id].phone ? " · " + esc(people[r.student_id].phone) : ""}</div>` : ""}
+        ${r.beds_requested ? `<div class="details">${T.js.account_10} ${esc(r.beds_requested)}</div>` : ""}
+        ${r.move_in ? `<div class="details">${T.js.account_11} ${esc(MOVE_IN[r.move_in] || r.move_in)}</div>` : ""}
         ${r.note ? `<div class="details">${esc(r.note)}</div>` : ""}
         <div class="actions">
           <button class="approve" data-accept="${r.id}">${T.js.admin_09}</button>
