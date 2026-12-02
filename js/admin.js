@@ -1,4 +1,4 @@
-import { T } from "./texts.js?v=3";
+import { T } from "./texts.js?v=4";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
@@ -22,6 +22,14 @@ export async function loadAdmin() {
   $("pending").innerHTML = (data || []).length
     ? data.map((l) => card(l, { admin: true })).join("")
     : `<div class="empty">${T.js.admin_07}</div>`;
+  const { data: appr } = await db.from("listings").select("*").eq("status", "approved").order("featured", { ascending: false }).order("featured_at", { ascending: false, nullsFirst: false }).order("created_at");
+  $("adminAll").innerHTML = (appr || []).length ? appr.map((x) => card(x, { feature: true })).join("") : `<div class="empty">${T.featured.empty}</div>`;
+  document.querySelectorAll("[data-feature]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await db.from("listings").update({ featured: b.dataset.on === "1" }).eq("id", b.dataset.feature);
+    if (error) alert(T.js.admin_22 + error.message);
+    loadAdmin();
+  }));
   document.querySelectorAll("[data-approve]").forEach((b) => (b.onclick = () => setStatus(b.dataset.approve, "approved")));
   document.querySelectorAll("[data-reject]").forEach((b) => (b.onclick = () => setStatus(b.dataset.reject, "rejected")));
 
