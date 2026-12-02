@@ -41,8 +41,16 @@
           <option>سرير</option>
         </select>
       </label>
+      <label>نوع الإقامة
+        <select id="fRes">
+          <option value="">الكل</option>
+          <option value="students">طلاب</option>
+          <option value="females">طالبات</option>
+          <option value="priority">أسبقية الحجز</option>
+        </select>
+      </label>
       <label>أقصى سعر (جنيه/شهر)
-        <input type="number" id="fPrice" min="1" placeholder="مثال: 1800">
+        <input type="number" id="fPrice" min="1" placeholder="مثال: 1500">
       </label>
     </div>
     <div id="listings" class="grid"></div>
@@ -88,10 +96,45 @@
               <option>داخل دمنهور</option>
             </select>
           </label>
-          <label>السعر الشهري (جنيه)<input type="number" id="price" required min="1"></label>
+          <label>السعر الشهري للسرير (جنيه)<input type="number" id="price" required min="1"></label>
+        </div>
+        <div class="cols">
+          <label>نوع الإقامة
+            <select id="resType">
+              <option value="students">طلاب</option>
+              <option value="females">طالبات</option>
+              <option value="priority">أسبقية الحجز</option>
+            </select>
+          </label>
+          <label>عدد الأسرة المتاحة<input type="number" id="beds" min="1" max="30" value="1"></label>
+          <label>عدد الغرف<input type="number" id="rooms" min="1" max="20"></label>
         </div>
         <label>تفاصيل<textarea id="details" rows="3"></textarea></label>
-        <button type="submit" class="full">إرسال للمراجعة</button>
+        <fieldset class="amenities">
+          <legend>المرافق والخدمات</legend>
+          <div class="amgrid form">
+            <label class="amchk"><input type="checkbox" data-am="water"> المياه</label>
+            <label class="amchk"><input type="checkbox" data-am="electricity"> الكهرباء</label>
+            <label class="amchk"><input type="checkbox" data-am="gas"> الغاز الطبيعي</label>
+            <label class="amchk"><input type="checkbox" data-am="internet"> الإنترنت / Wi-Fi</label>
+            <label class="amchk"><input type="checkbox" data-am="washing_machine"> الغسالة</label>
+            <label class="amchk"><input type="checkbox" data-am="fridge"> الثلاجة</label>
+            <label class="amchk"><input type="checkbox" data-am="iron"> المكواة</label>
+            <label class="amchk"><input type="checkbox" data-am="stove"> البوتاجاز</label>
+            <label class="amchk"><input type="checkbox" data-am="heater"> السخان</label>
+            <label class="amchk"><input type="checkbox" data-am="ac"> التكييف</label>
+            <label class="amchk"><input type="checkbox" data-am="fans"> المراوح</label>
+            <label class="amchk"><input type="checkbox" data-am="elevator"> المصعد</label>
+            <label class="amchk"><input type="checkbox" data-am="furniture"> الأثاث</label>
+            <label class="amchk"><input type="checkbox" data-am="kitchen"> المطبخ</label>
+            <label class="amchk"><input type="checkbox" data-am="private_bathroom"> حمام خاص</label>
+            <label class="amchk"><input type="checkbox" data-am="security"> الأمن / حارس</label>
+            <label class="amchk"><input type="checkbox" data-am="parking"> موقف سيارات</label>
+          </div>
+          <label>مرافق أخرى<input id="otherAm" placeholder="مثال: سطح، حديقة"></label>
+        </fieldset>
+        <label>صور السكن (تقدر تختار أكثر من صورة)<input type="file" id="photos" accept="image/*" multiple></label>
+        <button type="submit" id="addSubmit" class="full">إرسال للمراجعة</button>
       </form>
     </div>
     <div class="card">
@@ -120,6 +163,14 @@
       <div id="adminReqs"></div>
     </div>
   </section>
+  <section id="view-account" hidden>
+    <div class="card narrow">
+      <h2>بياناتي</h2>
+      <p class="hint">البيانات دي بتظهر للإدارة، وبتستخدم في طلبات الاهتمام وبيانات التواصل.</p>
+      <form id="profileForm"></form>
+    </div>
+  </section>
+
   <section id="view-listing" hidden>
     <div id="listingDetail"></div>
   </section>
