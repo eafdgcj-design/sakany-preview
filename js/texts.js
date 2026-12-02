@@ -5,6 +5,14 @@
 //                data-t-title for title, data-t-alt for alt). applyTexts() fills them at boot.
 
 export const T = {
+  featured: {
+    badge: "شقة مميزة",
+    title: "إدارة الإعلانات المعتمدة",
+    hint: "اضغط \"تمييز الإعلان\" ليظهر في أول القائمة بشارة \"شقة مميزة\". وتقدر تلغي التمييز في أي وقت.",
+    on: "تمييز الإعلان",
+    off: "إلغاء التمييز",
+    empty: "لا توجد إعلانات معتمدة بعد.",
+  },
   nav: {
     available: "السكن المتاح",
     how: "كيف تعمل سكني",
