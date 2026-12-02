@@ -1,4 +1,5 @@
 import { db } from "./js/db.js";
+import "./js/lightbox.js";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
 import { loadHome, loadListing, uploadPhotos } from "./js/listings.js";
