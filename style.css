@@ -235,3 +235,5 @@ footer b{color:var(--navy);font-size:15px}
   header{padding:12px 24px}
   .hero{padding:44px 36px}
 }
+
+.grid .empty, #listings .empty{grid-column:1/-1}
