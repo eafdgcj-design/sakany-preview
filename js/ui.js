@@ -1,20 +1,23 @@
-import { T } from "./texts.js?v=4";
+import { T } from "./texts.js?v=5";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 const IC = {
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
   door: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r=".8"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
 };
 
 export function card(l, opts = {}) {
-  const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="${esc(l.title)}" loading="lazy" decoding="async">` : `<span>${T.js.ui_01}</span>`;
+  const np = (l.photos || []).length;
+  const cover = np ? `<img class="p1" src="${photoUrl(l.photos[0])}" alt="${esc(l.title)}" loading="lazy" decoding="async">${np > 1 ? `<img class="p2" src="${photoUrl(l.photos[1])}" alt="" loading="lazy" decoding="async">` : ""}` : `<span class="nophoto">${T.js.ui_01}</span>`;
   const ams = AMENITIES.filter(([k]) => (l.amenities || {})[k] === true).slice(0, 4).map(([, label]) => `<i>${label}</i>`).join("");
   const showTags = opts.status || isTest(l);
   return `<div class="lcard${opts.clickable ? " clickable" : ""}${l.featured ? " featured" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
     <div class="limg">${cover}${l.featured ? `<span class="fbadge">★ ${T.featured.badge}</span>` : ""}
       <span class="rbadge">${esc(RESIDENCE[l.residence_type] || "")}</span>
+      ${np > 1 ? `<span class="pcount">${IC.cam}${np}</span>` : ""}
       <span class="pricepill">${esc(l.price_egp)}<small>${T.js.listings_28}</small></span>
     </div>
     <div class="lbody">

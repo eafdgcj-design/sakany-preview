@@ -1,18 +1,24 @@
-import { T } from "./texts.js?v=4";
+import { T } from "./texts.js?v=5";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card, amenityGrid } from "./ui.js?v=4";
+import { card, amenityGrid } from "./ui.js?v=6";
+
+const EMPTY_ICON = '<svg class="empty-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30L32 10l24 20"/><path d="M14 26v28h36V26"/><path d="M26 54V38a6 6 0 0 1 12 0v16"/></svg>';
 
 export async function loadHome() {
   const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("featured", { ascending: false }).order("featured_at", { ascending: false, nullsFirst: false }).order("created_at");
-  if (error) { $("listings").innerHTML = `<div class="empty">${T.js.listings_01}</div>`; return; }
+  if (error) { $("resCount").textContent = ""; $("listings").innerHTML = `<div class="empty rich">${EMPTY_ICON}<b>${T.js.listings_01}</b><button type="button" class="ghost" id="retryHome">إعادة المحاولة</button></div>`; const rb = $("retryHome"); if (rb) rb.onclick = loadHome; return; }
   const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
   const shown = (data || []).filter((l) =>
     (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
+  const filtered = !!(area || type || res || max);
+  $("resCount").textContent = shown.length ? shown.length + " نتيجة" : "";
   $("listings").innerHTML = shown.length
     ? shown.map((l) => card(l, { clickable: true })).join("")
-    : `<div class="empty"><b>${T.js.listings_02}</b><br>${T.js.listings_03}</div>`;
+    : `<div class="empty rich">${EMPTY_ICON}<b>${T.js.listings_02}</b><p>${T.js.listings_03}</p>${filtered ? `<button type="button" class="ghost" id="resetFilters">مسح الفلاتر</button>` : ""}</div>`;
+  const rf = $("resetFilters");
+  if (rf) rf.onclick = () => { ["fArea", "fType", "fRes", "fPrice"].forEach((id) => ($(id).value = "")); $("fArea").dispatchEvent(new Event("change")); };
   bindOpen();
 }
 
@@ -25,7 +31,7 @@ export function bindOpen() {
 
 export async function loadListing() {
   const box = $("listingDetail");
-  box.innerHTML = `<div class="empty">${T.js.listings_04}</div>`;
+  box.innerHTML = `<div class="card listing-detail"><div class="dskel"><i></i><i></i><i></i></div></div>`;
   const { data: l, error } = await db.from("listings").select("*").eq("id", state.listingId).maybeSingle();
   if (error || !l) { box.innerHTML = `<div class="empty">${T.js.listings_05}</div>`; return; }
   state.listing = l;
@@ -41,7 +47,7 @@ export async function loadListing() {
     }
   }
   const gallery = (l.photos && l.photos.length)
-    ? `<div class="gallery">${l.photos.map((p) => `<img src="${photoUrl(p)}" alt="" loading="lazy">`).join("")}</div>`
+    ? `<div class="gallery n${Math.min(l.photos.length, 5)}">${l.photos.map((p, i) => `<img src="${photoUrl(p)}" alt="${esc(l.title)}" ${i === 0 ? 'fetchpriority="high"' : ''} decoding="async">`).join("")}${l.photos.length > 1 ? `<span class="gcount">${l.photos.length} صور</span>` : ""}${l.photos.length > 5 ? `<button type="button" class="gall" id="gallAll">عرض كل الصور (${l.photos.length})</button>` : ""}</div>`
     : `<div class="limg big"><span>${T.js.listings_06}</span></div>`;
 
   let interestHtml = "";
@@ -108,6 +114,8 @@ export async function loadListing() {
     <p class="details">${l.details ? esc(l.details) : T.js.listings_32}</p>
     <h3>${T.js.listings_33}</h3>
     ${amenityGrid(l)}
+    <h3>الموقع</h3>
+    <div class="locbox"><div class="locic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>${esc(l.area)}</b><span>دمنهور، البحيرة</span></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.area + " دمنهور")}">افتح في الخرائط</a></div>
     ${isTest(l) ? `<div class="notice">${T.js.listings_34}</div>` : ""}
     </div>
     <aside class="dside">
@@ -120,6 +128,8 @@ export async function loadListing() {
     </div>
   </div>`;
   document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); }));
+  const ga = $("gallAll");
+  if (ga) ga.onclick = () => { const first = document.querySelector("#listingDetail .gallery img"); if (first) first.click(); };
   const f = $("interestForm");
   if (f) f.onsubmit = sendInterest;
 }

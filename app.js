@@ -3,12 +3,12 @@ import "./js/lightbox.js";
 import "./js/fx.js?v=1";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, loadListing, uploadPhotos } from "./js/listings.js?v=6";
+import { loadHome, loadListing, uploadPhotos } from "./js/listings.js?v=8";
 import { loadMine } from "./js/provider.js?v=5";
 import { loadAdmin } from "./js/admin.js?v=5";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
 import { loadProfileForm, profileComplete } from "./js/account.js";
-import { T, applyTexts } from "./js/texts.js?v=4";
+import { T, applyTexts } from "./js/texts.js?v=5";
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
@@ -62,6 +62,14 @@ $("toggleAuth").onclick = () => {
   $("typeRow").hidden = state.mode === "login";
   $("toggleAuth").textContent = state.mode === "login" ? T.js.app_05 : T.js.app_06;
   $("msg").textContent = "";
+};
+
+$("photos").onchange = () => {
+  const n = $("photos").files.length;
+  const hint = $("photosHint");
+  if (!hint) return;
+  hint.textContent = n ? (n === 1 ? "صورة واحدة مختارة" : n + " صور مختارة") : T.js.form.pickHint;
+  hint.classList.toggle("picked", n > 0);
 };
 
 $("authForm").onsubmit = async (e) => {
@@ -166,7 +174,7 @@ setInterval(() => { if (state.user) updateBell(); }, 30000);
 
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
-  if (g === "browse") { $("fArea").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (g === "browse") { if (state.view !== "home") { state.view = "home"; render(); } $("searchbar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (g === "how") { state.view = "how"; render(); window.scrollTo(0, 0); return; }
   state.view = "auth"; render();
   if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
@@ -174,6 +182,35 @@ document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
 }));
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
+
+// quick area chips: drive the same #fArea filter
+const chipBox = $("areaChips");
+if (chipBox) {
+  const areas = [["", T.opt.all], [T.opt.nearTheory, T.opt.nearTheory], [T.opt.nearHospital, T.opt.nearHospital], [T.opt.insideDamanhur, T.opt.insideDamanhur]];
+  chipBox.innerHTML = areas.map(([v, t]) => `<button type="button" class="chip" data-area="${v}">${t}</button>`).join("");
+  const syncChips = () => chipBox.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.area === $("fArea").value));
+  chipBox.onclick = (e) => { const c = e.target.closest(".chip"); if (!c) return; $("fArea").value = c.dataset.area; syncChips(); loadHome(); };
+  $("fArea").addEventListener("change", syncChips);
+  syncChips();
+}
+// header state + gentle hero parallax (visual only)
+{
+  const hdr = document.querySelector("header");
+  let tick = false;
+  const onScroll = () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      hdr.classList.toggle("scrolled", y > 8);
+      const bg = document.querySelector(".hero-bg");
+      if (bg && y < 700) bg.style.transform = `translate3d(0,${Math.round(y * 0.18)}px,0)`;
+      tick = false;
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+document.querySelectorAll("[data-scroll]").forEach((b) => (b.onclick = () => { const t = document.getElementById(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 
 $("fPrice").oninput = loadHome;
 
