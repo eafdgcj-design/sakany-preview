@@ -3,46 +3,145 @@ const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.SAKANY;
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const say = (t) => ($("msg").textContent = t || "");
 const labels = { pending: "قيد المراجعة", approved: "معتمد", rejected: "مرفوض" };
+const state = { user: null, profile: null, view: "home", mode: "login" };
 
-function item(l, showStatus) {
-  return `<li><b>${esc(l.title)}</b>${showStatus ? `<span class="tag">${labels[l.status]}</span>` : ""}<br>${esc(l.area)} · ${esc(l.price_egp)} جنيه/شهر<br>${esc(l.details)}</li>`;
+const isTest = (l) => /تجريبي|اختبار/.test(l.title + " " + (l.details || ""));
+const fmtDate = (t) => new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+
+function card(l, opts = {}) {
+  return `<div class="lcard">
+    <div class="limg"><span>صورة تجريبية</span></div>
+    <div class="lbody">
+      <b>${esc(l.title)}</b>
+      <div class="tags">
+        <span class="tag">${esc(l.area)}</span>
+        <span class="tag type">${esc(l.type)}</span>
+        ${opts.status ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
+        ${isTest(l) ? `<span class="tag test">بيانات تجريبية</span>` : ""}
+      </div>
+      <div class="price">${esc(l.price_egp)} جنيه / شهر</div>
+      ${l.details ? `<div class="details">${esc(l.details)}</div>` : ""}
+      <div class="date">${fmtDate(l.created_at)}</div>
+      ${opts.admin ? `<div class="actions">
+        <button class="approve" data-approve="${l.id}">اعتماد</button>
+        <button class="reject" data-reject="${l.id}">رفض</button>
+      </div>` : ""}
+    </div>
+  </div>`;
 }
-async function loadPublic() {
-  const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("created_at");
-  $("listings").innerHTML = error ? `<li>تعذر التحميل</li>` : data.length ? data.map((l) => item(l, false)).join("") : "<li>لا يوجد سكن معتمد بعد.</li>";
+
+async function loadHome() {
+  const q = db.from("listings").select("*").eq("status", "approved").order("created_at");
+  const { data, error } = await q;
+  if (error) { $("listings").innerHTML = `<div class="empty">تعذر تحميل السكن</div>`; return; }
+  const area = $("fArea").value, type = $("fType").value, max = +$("fPrice").value || null;
+  const shown = (data || []).filter((l) =>
+    (!area || l.area === area) && (!type || l.type === type) && (!max || l.price_egp <= max));
+  $("listings").innerHTML = shown.length
+    ? shown.map((l) => card(l)).join("")
+    : `<div class="empty">لا يوجد سكن مطابق حالياً.</div>`;
 }
-async function loadMine(user) {
-  const { data } = await db.from("listings").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
-  $("mine").innerHTML = (data || []).map((l) => item(l, true)).join("") || "<li>لا توجد إعلانات.</li>";
+
+async function loadMine() {
+  const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("created_at", { ascending: false });
+  $("mine").innerHTML = (data || []).length
+    ? data.map((l) => card(l, { status: true })).join("")
+    : `<div class="empty">لم تضف إعلانات بعد.</div>`;
 }
-async function render() {
+
+async function loadAdmin() {
+  const { data: all } = await db.from("listings").select("status");
+  const c = { pending: 0, approved: 0, rejected: 0 };
+  (all || []).forEach((l) => (c[l.status] = (c[l.status] || 0) + 1));
+  $("stats").innerHTML =
+    `<div class="stat"><b>${c.pending}</b><span>قيد المراجعة</span></div>` +
+    `<div class="stat"><b>${c.approved}</b><span>معتمد</span></div>` +
+    `<div class="stat"><b>${c.rejected}</b><span>مرفوض</span></div>`;
+  const { data } = await db.from("listings").select("*").eq("status", "pending").order("created_at");
+  $("pending").innerHTML = (data || []).length
+    ? data.map((l) => card(l, { admin: true })).join("")
+    : `<div class="empty">لا توجد إعلانات بانتظار المراجعة.</div>`;
+  document.querySelectorAll("[data-approve]").forEach((b) => (b.onclick = () => setStatus(b.dataset.approve, "approved")));
+  document.querySelectorAll("[data-reject]").forEach((b) => (b.onclick = () => setStatus(b.dataset.reject, "rejected")));
+}
+async function setStatus(id, status) {
+  const { error } = await db.from("listings").update({ status }).eq("id", id);
+  if (error) alert("تعذر التحديث: " + error.message);
+  loadAdmin();
+}
+
+function renderNav() {
+  const u = state.user, admin = state.profile?.role === "admin";
+  const btn = (v, t) => `<button data-view="${v}" class="${state.view === v ? "active" : ""}">${t}</button>`;
+  $("nav").innerHTML =
+    btn("home", "السكن المتاح") +
+    (u ? btn("add", "إضافة سكن") : "") +
+    (admin ? btn("admin", "لوحة الإدارة") : "") +
+    (u ? `<button data-view="out">${esc(state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
+  document.querySelectorAll("nav [data-view]").forEach((b) => (b.onclick = async () => {
+    if (b.dataset.view === "out") { await db.auth.signOut(); return; }
+    state.view = b.dataset.view; render();
+  }));
+}
+
+function render() {
+  const u = state.user;
+  if (state.view === "add" && !u) state.view = "auth";
+  if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
+  ["home", "auth", "add", "admin"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  renderNav();
+  if (state.view === "home") loadHome();
+  if (state.view === "add" && u) loadMine();
+  if (state.view === "admin") loadAdmin();
+}
+
+async function refresh() {
   const { data: { session } } = await db.auth.getSession();
-  const user = session?.user;
-  $("auth").hidden = !!user;
-  $("add").hidden = !user;
-  $("who").innerHTML = user ? `${esc(user.email)} <button id="out">خروج</button>` : "";
-  if (user) { $("out").onclick = async () => { await db.auth.signOut(); render(); }; await loadMine(user); }
-  await loadPublic();
+  state.user = session?.user || null;
+  state.profile = null;
+  if (state.user) {
+    const { data } = await db.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+    state.profile = data;
+    if (state.view === "auth") state.view = "home";
+  }
+  render();
 }
+
+$("toggleAuth").onclick = () => {
+  state.mode = state.mode === "login" ? "signup" : "login";
+  $("authTitle").textContent = state.mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد";
+  $("authSubmit").textContent = state.mode === "login" ? "دخول" : "إنشاء الحساب";
+  $("typeRow").hidden = state.mode === "login";
+  $("toggleAuth").textContent = state.mode === "login" ? "ليس لديك حساب؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول";
+  $("msg").textContent = "";
+};
+
 $("authForm").onsubmit = async (e) => {
-  e.preventDefault(); say("");
-  const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
-  if (error) say("تعذر الدخول: " + error.message); else render();
+  e.preventDefault();
+  $("msg").textContent = "";
+  const email = $("email").value, password = $("password").value;
+  if (state.mode === "login") {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) $("msg").textContent = "تعذر الدخول: " + error.message;
+  } else {
+    const { data, error } = await db.auth.signUp({ email, password, options: { data: { account_type: $("accountType").value } } });
+    if (error) $("msg").textContent = "تعذر إنشاء الحساب: " + error.message;
+    else if (!data.session) $("msg").textContent = "تم إنشاء الحساب. افتح رسالة التأكيد على بريدك ثم سجّل الدخول.";
+  }
 };
-$("signupBtn").onclick = async () => {
-  say("");
-  const { data, error } = await db.auth.signUp({ email: $("email").value, password: $("password").value });
-  if (error) return say("تعذر إنشاء الحساب: " + error.message);
-  if (!data.session) say("تم إنشاء الحساب. افتح رسالة التأكيد على بريدك ثم سجّل الدخول.");
-  else render();
-};
+
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
-  const { error } = await db.from("listings").insert({ title: $("title").value, area: $("area").value, price_egp: +$("price").value, details: $("details").value });
-  if (error) return alert("تعذر الإرسال: " + error.message);
-  e.target.reset(); render();
+  const { error } = await db.from("listings").insert({
+    title: $("title").value, type: $("type").value, area: $("area").value,
+    price_egp: +$("price").value, details: $("details").value,
+  });
+  if (error) alert("تعذر الإرسال: " + error.message);
+  else { e.target.reset(); loadMine(); }
 };
-db.auth.onAuthStateChange(() => render());
-render();
+
+["fArea", "fType"].forEach((id) => ($(id).onchange = loadHome));
+$("fPrice").oninput = loadHome;
+db.auth.onAuthStateChange(() => refresh());
+refresh();
