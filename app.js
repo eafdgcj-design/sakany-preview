@@ -6,7 +6,7 @@ import { loadMine } from "./js/provider.js";
 import { loadAdmin } from "./js/admin.js";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
 import { loadProfileForm } from "./js/account.js";
-import { T, applyTexts } from "./js/texts.js?v=2";
+import { T, applyTexts } from "./js/texts.js?v=3";
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
