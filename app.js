@@ -3,7 +3,7 @@ const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.SAKANY;
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const labels = { pending: "قيد المراجعة", approved: "معتمد", rejected: "مرفوض" };
+const labels = { pending: "قيد المراجعة", approved: "معتمد", rejected: "مرفوض", paused: "موقوف مؤقتاً" };
 const reqLabels = { pending: "قيد المراجعة", accepted: "مقبول", declined: "مرفوض" };
 const RESIDENCE = { students: "طلاب", females: "طالبات", priority: "أسبقية الحجز" };
 const MOVE_IN = {
@@ -48,6 +48,11 @@ function card(l, opts = {}) {
       <div class="price">${esc(l.price_egp)} جنيه / شهر</div>
       <div class="details">${l.beds_available ? `${esc(l.beds_available)} سرير متاح` : ""}${l.rooms ? ` · ${esc(l.rooms)} غرفة` : ""}</div>
       ${opts.clickable ? `<div class="open-hint">التفاصيل ←</div>` : ""}
+      ${opts.owner ? `<div class="actions">
+        ${l.status === "approved" ? `<button class="reject" data-pause="${l.id}">إيقاف مؤقت</button>` : ""}
+        ${l.status === "paused" ? `<button class="approve" data-resume="${l.id}">إعادة النشر</button>` : ""}
+        <button class="reject" data-del="${l.id}">حذف</button>
+      </div>` : ""}
       ${opts.admin ? `<div class="actions">
         <button class="approve" data-approve="${l.id}">اعتماد</button>
         <button class="reject" data-reject="${l.id}">رفض</button>
@@ -200,8 +205,11 @@ async function uploadPhotos(files) {
 async function loadMine() {
   const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("created_at", { ascending: false });
   $("mine").innerHTML = (data || []).length
-    ? data.map((l) => card(l, { status: true })).join("")
+    ? data.map((l) => card(l, { status: true, owner: true })).join("")
     : `<div class="empty">لم تضف إعلانات بعد.</div>`;
+  document.querySelectorAll("[data-pause]").forEach((b) => (b.onclick = () => ownerSetStatus(b.dataset.pause, "paused")));
+  document.querySelectorAll("[data-resume]").forEach((b) => (b.onclick = () => ownerSetStatus(b.dataset.resume, "pending")));
+  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => ownerDelete(b.dataset.del)));
   const ids = (data || []).map((l) => l.id);
   if (!ids.length) { $("incoming").innerHTML = `<div class="empty">لا توجد طلبات بعد.</div>`; return; }
   const { data: reqs } = await db.from("interest_requests").select("*").in("listing_id", ids).order("created_at", { ascending: false });
@@ -216,6 +224,54 @@ async function loadMine() {
         ${r.note ? `<div class="details">${esc(r.note)}</div>` : ""}
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات على إعلاناتك بعد.</div>`;
+}
+
+async function ownerSetStatus(id, status) {
+  const { error } = await db.from("listings").update({ status }).eq("id", id).eq("owner_id", state.user.id);
+  if (error) { alert("تعذر التحديث: " + error.message); return; }
+  loadMine();
+}
+
+async function ownerDelete(id) {
+  if (!confirm("تحذف الإعلان نهائياً؟ الطلبات المرتبطة بيه هتتشال كمان.")) return;
+  await db.from("interest_requests").delete().eq("listing_id", id);
+  await db.from("listing_contacts").delete().eq("listing_id", id);
+  const { error } = await db.from("listings").delete().eq("id", id).eq("owner_id", state.user.id);
+  if (error) { alert("تعذر الحذف: " + error.message); return; }
+  loadMine();
+}
+
+async function updateBell() {
+  const el = $("bellCount");
+  if (!el) return;
+  if (!state.user) { el.hidden = true; return; }
+  const { count } = await db.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+  el.textContent = count > 99 ? "99+" : String(count || 0);
+  el.hidden = !count;
+}
+
+async function loadNotifs() {
+  const { data, error } = await db.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
+  if (error) { $("notifList").innerHTML = `<div class="empty">تعذر تحميل الإشعارات: ${esc(error.message)}</div>`; return; }
+  $("notifList").innerHTML = (data || []).length
+    ? data.map((n) => `<div class="notif${n.read_at ? "" : " unread"}">
+        <b>${esc(n.title)}</b>
+        ${n.body ? `<div>${esc(n.body)}</div>` : ""}
+        <div class="date">${fmtDate(n.created_at)}</div>
+        ${n.link_view ? `<div class="go"><button class="ghost" data-goto="${esc(n.link_view)}" data-goid="${esc(n.link_id || "")}">فتح</button></div>` : ""}
+      </div>`).join("")
+    : `<div class="empty">لا توجد إشعارات.</div>`;
+  document.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = async () => {
+    if (b.dataset.goid) { state.listingId = b.dataset.goid; state.view = b.dataset.goto === "listing" ? "listing" : b.dataset.goto; }
+    else state.view = b.dataset.goto;
+    render();
+  }));
+  updateBell();
+}
+
+async function markAllRead() {
+  await db.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+  loadNotifs();
 }
 
 async function loadAdmin() {
@@ -311,6 +367,7 @@ function renderNav() {
   $("nav").innerHTML =
     btn("home", "السكن المتاح") +
     (u ? btn("add", state.profile?.account_type === "provider" ? "أضف سكنك" : "إضافة سكن") : "") +
+    (u ? `<button data-view="notifs" class="bell ${state.view === "notifs" ? "active" : ""}">الإشعارات <span id="bellCount" class="badge" hidden></span></button>` : "") +
     (admin ? btn("admin", "لوحة الإدارة") : "") +
     (u ? btn("account", "حسابي") : "") +
     (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
@@ -324,13 +381,15 @@ function render() {
   const u = state.user;
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
-  ["home", "auth", "add", "admin", "listing", "account"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  ["home", "auth", "add", "admin", "listing", "account", "notifs"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
   renderNav();
   if (state.view === "home") loadHome();
   if (state.view === "add" && u) loadMine();
   if (state.view === "admin") loadAdmin();
   if (state.view === "listing") loadListing();
   if (state.view === "account" && u) loadProfileForm();
+  if (state.view === "notifs" && u) loadNotifs();
+  else updateBell();
 }
 
 async function refresh() {
@@ -404,6 +463,9 @@ $("addForm").onsubmit = async (e) => {
   e.target.reset();
   loadMine();
 };
+
+$("readAll").onclick = markAllRead;
+setInterval(() => { if (state.user) updateBell(); }, 30000);
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
 $("fPrice").oninput = loadHome;
