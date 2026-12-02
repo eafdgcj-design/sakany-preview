@@ -149,6 +149,13 @@ $("adminAddForm").onsubmit = async (e) => {
 };
 
 setHooks(render, refresh);
+if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
+  const gb = $("googleBtn");
+  if (gb) {
+    gb.hidden = false;
+    gb.onclick = () => db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  }
+}
 if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
 
