@@ -33,6 +33,10 @@ export const T = {
     chipFree: "مجاني بالكامل",
     chipNoCommission: "من غير عمولة",
     chipArea: "دمنهور — البحيرة",
+    floatFast: "تواصل أسرع",
+    floatFree: "سكن مجاني",
+    floatNear: "قريب من الجامعة",
+    floatDirect: "من المالك مباشرة",
   },
   filter: {
     area: "المنطقة",
@@ -160,7 +164,7 @@ export const T = {
   },
   support: {
     aria: "تواصل مع الدعم",
-    label: "💬 تواصل معنا",
+    label: "تواصل معنا",
   },
   footer: {
     tagline: "— منصة سكن طلابي في دمنهور",
