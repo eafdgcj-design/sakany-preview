@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سَكَنِي | Sakany (نسخة تجريبية)</title>
+<title data-t="meta.title"></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=10">
@@ -11,47 +11,43 @@
 <body>
 <header>
   <div class="brand">
-    <img src="logo.jpg" alt="شعار سكني" class="logo-img">
-    <div class="brand-name">سَكَنِي <small>Sakany</small></div>
+    <img src="logo.jpg" alt="شعار سكني" data-t-alt="brand.logoAlt" class="logo-img">
+    <div class="brand-name"><span data-t="brand.name">سَكَنِي</span><small>Sakany</small></div>
   </div>
   <nav id="nav"></nav>
 </header>
-<div class="banner" id="testBanner">نسخة تجريبية خارج Base44 — كل البيانات فيها بيانات اختبار وليست سكناً حقيقياً</div>
+<div class="banner" id="testBanner" data-t="test.banner"></div>
 
 <main>
   <section id="view-home">
     <div class="hero">
-      <h1>سكن الطلاب المغتربين في دمنهور</h1>
-      <p>من المالك للطالب مباشرة، من غير سمسرة ولا وسطاء.</p>
-      <div class="hero-chips"><span>مجاني بالكامل</span><span>من غير عمولة</span><span>دمنهور — البحيرة</span></div>
+      <h1 data-t="home.heroTitle"></h1>
+      <p data-t="home.heroSub"></p>
+      <div class="hero-chips"><span data-t="home.chipFree"></span><span data-t="home.chipNoCommission"></span><span data-t="home.chipArea"></span></div>
     </div>
     <div class="card filters">
-      <label>المنطقة
-        <select id="fArea">
-          <option value="">الكل</option>
-          <option>قريب من المجمع النظري</option>
-          <option>قريب من المستشفى / المجمع العلمي</option>
-          <option>داخل دمنهور</option>
+      <label><span data-t="filter.area">المنطقة</span><select id="fArea">
+          <option value="" data-t="opt.all"></option>
+          <option data-t="opt.nearTheory"></option>
+          <option data-t="opt.nearHospital"></option>
+          <option data-t="opt.insideDamanhur"></option>
         </select>
       </label>
-      <label>نوع السكن
-        <select id="fType">
-          <option value="">الكل</option>
-          <option>شقة كاملة</option>
-          <option>غرفة</option>
-          <option>سرير</option>
+      <label><span data-t="form.type">نوع السكن</span><select id="fType">
+          <option value="" data-t="opt.all"></option>
+          <option data-t="opt.flat"></option>
+          <option data-t="opt.room"></option>
+          <option data-t="opt.bed"></option>
         </select>
       </label>
-      <label>نوع الإقامة
-        <select id="fRes">
-          <option value="">الكل</option>
-          <option value="students">طلاب</option>
-          <option value="females">طالبات</option>
-          <option value="priority">أسبقية الحجز</option>
+      <label><span data-t="form.residence">نوع الإقامة</span><select id="fRes">
+          <option value="" data-t="opt.all"></option>
+          <option value="students" data-t="opt.male"></option>
+          <option value="females" data-t="opt.female"></option>
+          <option value="priority" data-t="opt.priority"></option>
         </select>
       </label>
-      <label>أقصى سعر (جنيه/شهر)
-        <input type="number" id="fPrice" min="1" placeholder="مثال: 1500">
+      <label><span data-t="filter.maxPrice">أقصى سعر (جنيه/شهر)</span><input type="number" id="fPrice" min="1" placeholder="مثال: 1500" data-t-placeholder="filter.maxPricePh">
       </label>
     </div>
     <div id="listings" class="grid"></div>
@@ -59,154 +55,150 @@
 
   <section id="view-auth" hidden>
     <div class="card narrow">
-      <h2 id="authTitle">تسجيل الدخول</h2>
+      <h2 id="authTitle" data-t="auth.loginTitle"></h2>
       <form id="authForm">
-        <label>البريد الإلكتروني<input type="email" id="email" required autocomplete="email"></label>
-        <label>كلمة المرور<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
-        <label id="typeRow" hidden>نوع الحساب
-          <select id="accountType">
-            <option value="student">طالب</option>
-            <option value="provider">مقدم سكن (مالك / شركة)</option>
+        <label><span data-t="auth.email">البريد الإلكتروني</span><input type="email" id="email" required autocomplete="email"></label>
+        <label><span data-t="auth.password">كلمة المرور</span><input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
+        <label id="typeRow" hidden><span data-t="auth.accountType">نوع الحساب</span><select id="accountType">
+            <option value="student" data-t="opt.student"></option>
+            <option value="provider" data-t="opt.provider"></option>
           </select>
         </label>
-        <button type="submit" id="authSubmit" class="full">دخول</button>
+        <button type="submit" id="authSubmit" class="full" data-t="auth.submitLogin"></button>
       </form>
       <p class="msg" id="msg"></p>
-      <button type="button" id="googleBtn" class="ghost full" hidden>الدخول بحساب جوجل</button>
-      <button id="toggleAuth" class="link">ليس لديك حساب؟ إنشاء حساب جديد</button>
+      <button type="button" id="googleBtn" class="ghost full" hidden data-t="auth.google"></button>
+      <button id="toggleAuth" class="link" data-t="auth.toSignup"></button>
     </div>
   </section>
 
   <section id="view-add" hidden>
     <div class="card">
-      <h2>إضافة سكن</h2>
-      <p class="hint">يظهر إعلانك للطلاب بعد مراجعة الإدارة واعتماده.</p>
+      <h2 data-t="add.title"></h2>
+      <p class="hint" data-t="add.hint"></p>
       <form id="addForm">
-        <label>عنوان الإعلان<input id="title" required minlength="3" maxlength="120"></label>
+        <label><span data-t="form.listingTitle">عنوان الإعلان</span><input id="title" required minlength="3" maxlength="120"></label>
         <div class="cols">
-          <label>نوع السكن
-            <select id="type">
-              <option>شقة كاملة</option>
-              <option>غرفة</option>
-              <option>سرير</option>
+          <label><span data-t="form.type">نوع السكن</span><select id="type">
+              <option data-t="opt.flat"></option>
+              <option data-t="opt.room"></option>
+              <option data-t="opt.bed"></option>
             </select>
           </label>
-          <label>المنطقة
-            <select id="area">
-              <option>قريب من المجمع النظري</option>
-              <option>قريب من المستشفى / المجمع العلمي</option>
-              <option>داخل دمنهور</option>
+          <label><span data-t="filter.area">المنطقة</span><select id="area">
+              <option data-t="opt.nearTheory"></option>
+              <option data-t="opt.nearHospital"></option>
+              <option data-t="opt.insideDamanhur"></option>
             </select>
           </label>
-          <label>السعر الشهري للسرير (جنيه)<input type="number" id="price" required min="1"></label>
+          <label><span data-t="form.pricePerBed">السعر الشهري للسرير (جنيه)</span><input type="number" id="price" required min="1"></label>
         </div>
         <div class="cols">
-          <label>نوع الإقامة
-            <select id="resType">
-              <option value="students">طلاب</option>
-              <option value="females">طالبات</option>
-              <option value="priority">أسبقية الحجز</option>
+          <label><span data-t="form.residence">نوع الإقامة</span><select id="resType">
+              <option value="students" data-t="opt.male"></option>
+              <option value="females" data-t="opt.female"></option>
+              <option value="priority" data-t="opt.priority"></option>
             </select>
           </label>
-          <label>عدد الأسرة المتاحة<input type="number" id="beds" min="1" max="30" value="1"></label>
-          <label>عدد الغرف<input type="number" id="rooms" min="1" max="20"></label>
+          <label><span data-t="form.beds">عدد الأسرة المتاحة</span><input type="number" id="beds" min="1" max="30" value="1"></label>
+          <label><span data-t="form.rooms">عدد الغرف</span><input type="number" id="rooms" min="1" max="20"></label>
         </div>
-        <label>تفاصيل<textarea id="details" rows="3"></textarea></label>
+        <label><span data-t="form.details">تفاصيل</span><textarea id="details" rows="3"></textarea></label>
         <fieldset class="amenities">
-          <legend>المرافق والخدمات</legend>
+          <legend data-t="form.amenities"></legend>
           <div class="amgrid form">
-            <label class="amchk"><input type="checkbox" data-am="water"> المياه</label>
-            <label class="amchk"><input type="checkbox" data-am="electricity"> الكهرباء</label>
-            <label class="amchk"><input type="checkbox" data-am="gas"> الغاز الطبيعي</label>
-            <label class="amchk"><input type="checkbox" data-am="internet"> الإنترنت / Wi-Fi</label>
-            <label class="amchk"><input type="checkbox" data-am="washing_machine"> الغسالة</label>
-            <label class="amchk"><input type="checkbox" data-am="fridge"> الثلاجة</label>
-            <label class="amchk"><input type="checkbox" data-am="iron"> المكواة</label>
-            <label class="amchk"><input type="checkbox" data-am="stove"> البوتاجاز</label>
-            <label class="amchk"><input type="checkbox" data-am="heater"> السخان</label>
-            <label class="amchk"><input type="checkbox" data-am="ac"> التكييف</label>
-            <label class="amchk"><input type="checkbox" data-am="fans"> المراوح</label>
-            <label class="amchk"><input type="checkbox" data-am="elevator"> المصعد</label>
-            <label class="amchk"><input type="checkbox" data-am="furniture"> الأثاث</label>
-            <label class="amchk"><input type="checkbox" data-am="kitchen"> المطبخ</label>
-            <label class="amchk"><input type="checkbox" data-am="private_bathroom"> حمام خاص</label>
-            <label class="amchk"><input type="checkbox" data-am="security"> الأمن / حارس</label>
-            <label class="amchk"><input type="checkbox" data-am="parking"> موقف سيارات</label>
+            <label class="amchk"><input type="checkbox" data-am="water"><span data-t="amenity.water">المياه</span></label>
+            <label class="amchk"><input type="checkbox" data-am="electricity"><span data-t="amenity.electricity">الكهرباء</span></label>
+            <label class="amchk"><input type="checkbox" data-am="gas"><span data-t="amenity.gas">الغاز الطبيعي</span></label>
+            <label class="amchk"><input type="checkbox" data-am="internet"><span data-t="amenity.internet">الإنترنت / Wi-Fi</span></label>
+            <label class="amchk"><input type="checkbox" data-am="washing_machine"><span data-t="amenity.washer">الغسالة</span></label>
+            <label class="amchk"><input type="checkbox" data-am="fridge"><span data-t="amenity.fridge">الثلاجة</span></label>
+            <label class="amchk"><input type="checkbox" data-am="iron"><span data-t="amenity.iron">المكواة</span></label>
+            <label class="amchk"><input type="checkbox" data-am="stove"><span data-t="amenity.stove">البوتاجاز</span></label>
+            <label class="amchk"><input type="checkbox" data-am="heater"><span data-t="amenity.heater">السخان</span></label>
+            <label class="amchk"><input type="checkbox" data-am="ac"><span data-t="amenity.ac">التكييف</span></label>
+            <label class="amchk"><input type="checkbox" data-am="fans"><span data-t="amenity.fans">المراوح</span></label>
+            <label class="amchk"><input type="checkbox" data-am="elevator"><span data-t="amenity.elevator">المصعد</span></label>
+            <label class="amchk"><input type="checkbox" data-am="furniture"><span data-t="amenity.furniture">الأثاث</span></label>
+            <label class="amchk"><input type="checkbox" data-am="kitchen"><span data-t="amenity.kitchen">المطبخ</span></label>
+            <label class="amchk"><input type="checkbox" data-am="private_bathroom"><span data-t="amenity.privateBath">حمام خاص</span></label>
+            <label class="amchk"><input type="checkbox" data-am="security"><span data-t="amenity.security">الأمن / حارس</span></label>
+            <label class="amchk"><input type="checkbox" data-am="parking"><span data-t="amenity.parking">موقف سيارات</span></label>
           </div>
-          <label>مرافق أخرى<input id="otherAm" placeholder="مثال: سطح، حديقة"></label>
+          <label><span data-t="form.otherAmenities">مرافق أخرى</span><input id="otherAm" placeholder="مثال: سطح، حديقة" data-t-placeholder="form.otherAmenitiesPh"></label>
         </fieldset>
-        <label>صور السكن (تقدر تختار أكثر من صورة)<input type="file" id="photos" accept="image/*" multiple></label>
-        <button type="submit" id="addSubmit" class="full">إرسال للمراجعة</button>
+        <label><span data-t="form.photos">صور السكن (تقدر تختار أكثر من صورة)</span><input type="file" id="photos" accept="image/*" multiple></label>
+        <button type="submit" id="addSubmit" class="full" data-t="add.submit"></button>
       </form>
     </div>
     <div class="card">
-      <h2>إعلاناتي</h2>
+      <h2 data-t="mine.title"></h2>
       <div id="mine" class="grid"></div>
     </div>
     <div class="card">
-      <h2>طلبات الاهتمام الواردة</h2>
-      <p class="hint">طلبات الطلاب على إعلاناتك.</p>
+      <h2 data-t="mine.incoming"></h2>
+      <p class="hint" data-t="mine.incomingHint"></p>
       <div id="incoming"></div>
     </div>
   </section>
 
   <section id="view-admin" hidden>
     <div class="card">
-      <h2>لوحة الإدارة</h2>
+      <h2 data-t="admin.title"></h2>
       <div id="stats" class="stats"></div>
     </div>
     <div class="card">
-      <h2>إعلانات قيد المراجعة</h2>
+      <h2 data-t="admin.pending"></h2>
       <div id="pending" class="grid"></div>
     </div>
     <div class="card">
-      <h2>طلبات الاهتمام</h2>
-      <p class="hint">آخر 50 طلب من الطلاب.</p>
+      <h2 data-t="admin.requests"></h2>
+      <p class="hint" data-t="admin.requestsHint"></p>
       <div id="adminReqs"></div>
     </div>
     <div class="card">
-      <h2>إضافة إعلان نيابة عن مالك</h2>
-      <p class="hint">لصاحب سكن مش عايز يعمل حساب. الإعلان بيتنشر معتمد، وبيانات التواصل بتتسجل هنا وبتظهر للطالب بعد الموافقة على طلبه.</p>
+      <h2 data-t="admin.addForOwner"></h2>
+      <p class="hint" data-t="admin.addForOwnerHint"></p>
       <form id="adminAddForm">
-        <label>عنوان الإعلان<input id="aaTitle" required placeholder="مثال: غرفة قريبة من المجمع النظري"></label>
+        <label><span data-t="form.listingTitle">عنوان الإعلان</span><input id="aaTitle" required placeholder="مثال: غرفة قريبة من المجمع النظري" data-t-placeholder="form.listingTitlePh"></label>
         <div class="cols">
-          <label>المنطقة<select id="aaArea"><option>قريب من المجمع النظري</option><option>قريب من المستشفى / المجمع العلمي</option><option>داخل دمنهور</option></select></label>
-          <label>نوع السكن<select id="aaType"><option>شقة كاملة</option><option>غرفة</option></select></label>
+          <label><span data-t="filter.area">المنطقة</span><select id="aaArea"><option data-t="opt.nearTheory"></option><option data-t="opt.nearHospital"></option><option data-t="opt.insideDamanhur"></option></select></label>
+          <label><span data-t="form.type">نوع السكن</span><select id="aaType"><option data-t="opt.flat"></option><option data-t="opt.room"></option></select></label>
         </div>
         <div class="cols">
-          <label>نوع الإقامة<select id="aaRes"><option value="students">طلاب</option><option value="females">طالبات</option><option value="priority">أسبقية الحجز</option></select></label>
-          <label>السعر للسرير (جنيه)<input id="aaPrice" type="number" min="1" required></label>
+          <label><span data-t="form.residence">نوع الإقامة</span><select id="aaRes"><option value="students" data-t="opt.male"></option><option value="females" data-t="opt.female"></option><option value="priority" data-t="opt.priority"></option></select></label>
+          <label><span data-t="form.pricePerBedOwner">السعر للسرير (جنيه)</span><input id="aaPrice" type="number" min="1" required></label>
         </div>
         <div class="cols">
-          <label>عدد الأسرة المتاحة<input id="aaBeds" type="number" min="1" value="1"></label>
-          <label>عدد الغرف<input id="aaRooms" type="number" min="1"></label>
+          <label><span data-t="form.beds">عدد الأسرة المتاحة</span><input id="aaBeds" type="number" min="1" value="1"></label>
+          <label><span data-t="form.rooms">عدد الغرف</span><input id="aaRooms" type="number" min="1"></label>
         </div>
-        <label>تفاصيل<textarea id="aaDetails" rows="2"></textarea></label>
+        <label><span data-t="form.details">تفاصيل</span><textarea id="aaDetails" rows="2"></textarea></label>
         <div class="cols">
-          <label>اسم صاحب السكن<input id="aaName" required></label>
-          <label>رقم الهاتف<input id="aaPhone" required inputmode="tel"></label>
+          <label><span data-t="form.ownerName">اسم صاحب السكن</span><input id="aaName" required></label>
+          <label><span data-t="form.phone">رقم الهاتف</span><input id="aaPhone" required inputmode="tel"></label>
         </div>
-        <label>رقم واتساب (لو مختلف)<input id="aaWa" inputmode="tel"></label>
-        <button type="submit" class="full">نشر الإعلان</button>
+        <label><span data-t="form.whatsapp">رقم واتساب (لو مختلف)</span><input id="aaWa" inputmode="tel"></label>
+        <button type="submit" class="full" data-t="admin.publish"></button>
         <p class="msg" id="aaMsg"></p>
       </form>
     </div>
     <div class="card">
-      <h2>المستخدمون</h2>
-      <p class="hint">آخر 100 حساب. الإيقاف بيمنع الحساب من إضافة إعلانات أو طلبات جديدة.</p>
+      <h2 data-t="admin.users"></h2>
+      <p class="hint" data-t="admin.usersHint"></p>
       <div id="users"></div>
     </div>
     <div class="card">
-      <h2>إعدادات المنصة</h2>
-      <p class="hint">الحدود اللي بتطبق على كل المستخدمين.</p>
+      <h2 data-t="admin.settings"></h2>
+      <p class="hint" data-t="admin.settingsHint"></p>
       <form id="settingsForm"></form>
     </div>
   </section>
   <section id="view-notifs" hidden>
     <div class="card narrow">
       <div class="rowhead">
-        <h2>الإشعارات</h2>
-        <button id="readAll" class="ghost">تحديد الكل كمقروء</button>
+        <h2 data-t="notifs.title"></h2>
+        <button id="readAll" class="ghost" data-t="notifs.markAll"></button>
       </div>
       <div id="notifList"></div>
     </div>
@@ -214,39 +206,39 @@
 
   <section id="view-how" hidden>
     <div class="card">
-      <h2>كيف تعمل سَكَنِي</h2>
-      <p class="hint">سَكَنِي وسيط رقمي للربط بين الطلاب ومقدمي السكن في دمنهور. مجانية بالكامل، ومفيش عمولة ولا دفع داخل الموقع.</p>
+      <h2 data-t="how.title"></h2>
+      <p class="hint" data-t="how.intro"></p>
       <div class="amgrid" style="grid-template-columns:1fr">
-        <div class="am on"><span class="dot"></span>1. صاحب السكن يضيف إعلانه<small>بالصور والسعر وعدد الأسرة والمرافق</small></div>
-        <div class="am on"><span class="dot"></span>2. الإدارة تراجع الإعلان<small>عشان تضمن إن البيانات واضحة ومطابقة</small></div>
-        <div class="am on"><span class="dot"></span>3. الطالب يتصفح ويبعت طلب اهتمام<small>بعدد الأسرة وموعد الانتقال</small></div>
-        <div class="am on"><span class="dot"></span>4. الإدارة تتأكد من التوافر وتوافق<small>وبعد الموافقة بس تظهر بيانات التواصل</small></div>
-        <div class="am on"><span class="dot"></span>5. الاتفاق بين الطالب وصاحب السكن<small>المعاينة والتعاقد والدفع خارج المنصة</small></div>
+        <div class="am on"><span class="dot"></span><span data-t="how.s1Title">1. صاحب السكن يضيف إعلانه</span><small data-t="how.s1Sub"></small></div>
+        <div class="am on"><span class="dot"></span><span data-t="how.s2Title">2. الإدارة تراجع الإعلان</span><small data-t="how.s2Sub"></small></div>
+        <div class="am on"><span class="dot"></span><span data-t="how.s3Title">3. الطالب يتصفح ويبعت طلب اهتمام</span><small data-t="how.s3Sub"></small></div>
+        <div class="am on"><span class="dot"></span><span data-t="how.s4Title">4. الإدارة تتأكد من التوافر وتوافق</span><small data-t="how.s4Sub"></small></div>
+        <div class="am on"><span class="dot"></span><span data-t="how.s5Title">5. الاتفاق بين الطالب وصاحب السكن</span><small data-t="how.s5Sub"></small></div>
       </div>
-      <div class="notice" style="margin-top:12px">سَكَنِي مش بتضمن إتمام التأجير، ومفيش أي مبالغ بتتدفع من خلالها.</div>
+      <div class="notice" style="margin-top:12px" data-t="how.notice"></div>
     </div>
     <div class="card">
-      <h2>أسئلة شائعة</h2>
-      <h3>هل الخدمة مجانية؟</h3>
-      <p class="details">أيوه، مجانية بالكامل في المرحلة الحالية: مفيش رسوم إعلان ولا عمولة ولا حجز.</p>
-      <h3>هل بيانات التواصل ظاهرة للكل؟</h3>
-      <p class="details">لأ. رقم صاحب السكن بيظهر بس للطالب اللي طلبه اتوافق عليه، عشان نقلل الاتصالات العشوائية.</p>
-      <h3>كم طلب اهتمام أقدر أبعت؟</h3>
-      <p class="details">حالياً طلب واحد في نفس الوقت، وده حد بتحدده الإدارة ويمكن زيادته بعدين.</p>
-      <h3>أنا صاحب سكن ومش عايز أعمل حساب، أعمل إيه؟</h3>
-      <p class="details">تواصل معنا على واتساب والإدارة تقدر تضيف إعلانك نيابة عنك.</p>
+      <h2 data-t="how.faq"></h2>
+      <h3 data-t="how.q1"></h3>
+      <p class="details" data-t="how.a1"></p>
+      <h3 data-t="how.q2"></h3>
+      <p class="details" data-t="how.a2"></p>
+      <h3 data-t="how.q3"></h3>
+      <p class="details" data-t="how.a3"></p>
+      <h3 data-t="how.q4"></h3>
+      <p class="details" data-t="how.a4"></p>
     </div>
   </section>
 
   <section id="view-account" hidden>
     <div class="card narrow">
-      <h2>بياناتي</h2>
-      <p class="hint">البيانات دي بتظهر للإدارة، وبتستخدم في طلبات الاهتمام وبيانات التواصل.</p>
+      <h2 data-t="account.title"></h2>
+      <p class="hint" data-t="account.hint"></p>
       <form id="profileForm"></form>
     </div>
     <div class="card narrow" id="myReqsCard" hidden>
-      <h2>طلباتي</h2>
-      <p class="hint">حالة طلبات الاهتمام اللي بعتها، وبيانات التواصل بعد الموافقة.</p>
+      <h2 data-t="account.myRequests"></h2>
+      <p class="hint" data-t="account.myRequestsHint"></p>
       <div id="myReqs"></div>
     </div>
   </section>
@@ -256,12 +248,11 @@
   </section>
 </main>
 
-<a class="support" href="https://wa.me/201204311337" target="_blank" rel="noopener" title="تواصل مع الدعم">💬 تواصل معنا</a>
+<a class="support" href="https://wa.me/201204311337" target="_blank" rel="noopener" title="تواصل مع الدعم" data-t-title="support.aria" data-t="support.label"></a>
 <footer>
-  <b>سَكَنِي</b> — منصة سكن طلابي في دمنهور
-  <div class="foot-note">وسيط للربط بين الطلاب ومقدمي السكن · مجاني · التعاقد خارج المنصة</div>
+  <b data-t="brand.name"></b><span data-t="footer.tagline">— منصة سكن طلابي في دمنهور</span><div class="foot-note" data-t="footer.note"></div>
 </footer>
 <script src="config.js?v=11"></script>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>
