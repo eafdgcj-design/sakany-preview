@@ -1,11 +1,11 @@
-import { db } from "./db.js";
-import { $ } from "./util.js";
-import { state, setHooks, rerender, refreshApp } from "./state.js";
-import { loadHome, loadListing } from "./listings.js";
-import { loadMine } from "./provider.js";
-import { loadAdmin } from "./admin.js";
-import { loadNotifs, updateBell, markAllRead } from "./notifs.js";
-import { loadProfileForm } from "./account.js";
+import { db } from "./js/db.js";
+import { $ } from "./js/util.js";
+import { state, setHooks, rerender, refreshApp } from "./js/state.js";
+import { loadHome, loadListing } from "./js/listings.js";
+import { loadMine } from "./js/provider.js";
+import { loadAdmin } from "./js/admin.js";
+import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
+import { loadProfileForm } from "./js/account.js";
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
