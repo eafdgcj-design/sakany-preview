@@ -1,4 +1,4 @@
-import { T } from "./texts.js?v=2";
+import { T } from "./texts.js?v=3";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 export function card(l, opts = {}) {
