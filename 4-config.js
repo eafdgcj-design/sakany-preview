@@ -1,0 +1,2 @@
+// Public values only (anon key is designed to be public; access is protected by Row Level Security).
+window.SAKANY = { SUPABASE_URL: "https://wdphdezkayebdmmujivb.supabase.co", SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkcGhkZXprYXllYmRtbXVqaXZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTAwMDksImV4cCI6MjExMTc4NjAwOX0.EVVMIMMhOL1lu4II_-CXqFMB9lgCoKpdBopvmiCRfI4" };

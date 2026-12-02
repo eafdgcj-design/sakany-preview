@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سَكَنِي | Sakany (نسخة تجريبية)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">س</span><span>سَكَنِي</span><small>Sakany</small></div>
+  <div id="who"></div>
+</header>
+<div class="banner">نسخة تجريبية خارج Base44، للاختبار فقط</div>
+<main>
+  <section id="auth" class="card">
+    <h2>تسجيل الدخول</h2>
+    <form id="authForm">
+      <label>البريد الإلكتروني<input type="email" id="email" required autocomplete="email"></label>
+      <label>كلمة المرور<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
+      <div class="row">
+        <button type="submit" id="loginBtn">دخول</button>
+        <button type="button" id="signupBtn" class="alt">إنشاء حساب</button>
+      </div>
+    </form>
+    <p id="msg" class="msg"></p>
+  </section>
+
+  <section id="add" class="card" hidden>
+    <h2>إضافة سكن (يظهر بعد مراجعة الإدارة)</h2>
+    <form id="addForm">
+      <label>عنوان الإعلان<input id="title" required minlength="3" maxlength="120"></label>
+      <label>المنطقة
+        <select id="area">
+          <option>قريب من المجمع النظري</option>
+          <option>قريب من المستشفى / المجمع العلمي</option>
+          <option>داخل دمنهور</option>
+        </select>
+      </label>
+      <label>السعر الشهري (جنيه)<input type="number" id="price" required min="1"></label>
+      <label>تفاصيل<textarea id="details" rows="3"></textarea></label>
+      <button type="submit">إرسال للمراجعة</button>
+    </form>
+    <h3>إعلاناتي</h3>
+    <ul id="mine" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>السكن المتاح</h2>
+    <ul id="listings" class="list"></ul>
+  </section>
+</main>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
