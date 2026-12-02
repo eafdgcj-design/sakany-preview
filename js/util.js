@@ -23,3 +23,13 @@ export const AMENITIES = [
   ["fans", "المراوح"], ["elevator", "المصعد"], ["furniture", "الأثاث"], ["kitchen", "المطبخ"],
   ["private_bathroom", "حمام خاص"], ["security", "الأمن / حارس"], ["parking", "موقف سيارات"],
 ];
+
+export const isTest = (l) => /تجريبي|اختبار/.test(l.title + " " + (l.details || ""));
+export const fmtDate = (t) => new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+export const photoUrl = (p) => `${SUPABASE_URL}/storage/v1/object/public/listings/${p}`;
+export const normPhone = (v) => {
+  const d = String(v || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
+  if (d.startsWith("20")) return d;
+  if (d.startsWith("0")) return "20" + d.slice(1);
+  return d;
+};
