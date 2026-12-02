@@ -5,25 +5,48 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const labels = { pending: "قيد المراجعة", approved: "معتمد", rejected: "مرفوض" };
 const reqLabels = { pending: "قيد المراجعة", accepted: "مقبول", declined: "مرفوض" };
-const state = { user: null, profile: null, view: "home", mode: "login", listingId: null };
+const RESIDENCE = { students: "طلاب", females: "طالبات", priority: "أسبقية الحجز" };
+const MOVE_IN = {
+  next_month_start: "بداية الشهر القادم",
+  next_month_mid: "منتصف الشهر القادم",
+  asap: "أقرب وقت ممكن",
+  agree: "سأتفق مع المالك",
+};
+const PROVIDER_KIND = { owner: "مالك", broker: "سمسار", company: "شركة عقارية" };
+const AMENITIES = [
+  ["water", "المياه"], ["electricity", "الكهرباء"], ["gas", "الغاز الطبيعي"],
+  ["internet", "الإنترنت / Wi-Fi"], ["washing_machine", "الغسالة"], ["fridge", "الثلاجة"],
+  ["iron", "المكواة"], ["stove", "البوتاجاز"], ["heater", "السخان"], ["ac", "التكييف"],
+  ["fans", "المراوح"], ["elevator", "المصعد"], ["furniture", "الأثاث"], ["kitchen", "المطبخ"],
+  ["private_bathroom", "حمام خاص"], ["security", "الأمن / حارس"], ["parking", "موقف سيارات"],
+];
+const state = { user: null, profile: null, view: "home", mode: "login", listingId: null, listing: null };
 
 const isTest = (l) => /تجريبي|اختبار/.test(l.title + " " + (l.details || ""));
 const fmtDate = (t) => new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+const photoUrl = (p) => `${SUPABASE_URL}/storage/v1/object/public/listings/${p}`;
+const normPhone = (v) => {
+  const d = String(v || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
+  if (d.startsWith("20")) return d;
+  if (d.startsWith("0")) return "20" + d.slice(1);
+  return d;
+};
 
 function card(l, opts = {}) {
+  const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="" loading="lazy">` : `<span>صورة تجريبية</span>`;
   return `<div class="lcard${opts.clickable ? " clickable" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
-    <div class="limg"><span>صورة تجريبية</span></div>
+    <div class="limg">${cover}</div>
     <div class="lbody">
       <b>${esc(l.title)}</b>
       <div class="tags">
         <span class="tag">${esc(l.area)}</span>
         <span class="tag type">${esc(l.type)}</span>
+        <span class="tag res">${esc(RESIDENCE[l.residence_type] || "")}</span>
         ${opts.status ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
         ${isTest(l) ? `<span class="tag test">بيانات تجريبية</span>` : ""}
       </div>
       <div class="price">${esc(l.price_egp)} جنيه / شهر</div>
-      ${l.details ? `<div class="details">${esc(l.details)}</div>` : ""}
-      <div class="date">${fmtDate(l.created_at)}</div>
+      <div class="details">${l.beds_available ? `${esc(l.beds_available)} سرير متاح` : ""}${l.rooms ? ` · ${esc(l.rooms)} غرفة` : ""}</div>
       ${opts.clickable ? `<div class="open-hint">التفاصيل ←</div>` : ""}
       ${opts.admin ? `<div class="actions">
         <button class="approve" data-approve="${l.id}">اعتماد</button>
@@ -34,12 +57,11 @@ function card(l, opts = {}) {
 }
 
 async function loadHome() {
-  const q = db.from("listings").select("*").eq("status", "approved").order("created_at");
-  const { data, error } = await q;
+  const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("created_at");
   if (error) { $("listings").innerHTML = `<div class="empty">تعذر تحميل السكن</div>`; return; }
-  const area = $("fArea").value, type = $("fType").value, max = +$("fPrice").value || null;
+  const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
   const shown = (data || []).filter((l) =>
-    (!area || l.area === area) && (!type || l.type === type) && (!max || l.price_egp <= max));
+    (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
   $("listings").innerHTML = shown.length
     ? shown.map((l) => card(l, { clickable: true })).join("")
     : `<div class="empty">لا يوجد سكن مطابق حالياً.</div>`;
@@ -53,18 +75,37 @@ function bindOpen() {
   }));
 }
 
+function amenityGrid(l) {
+  const a = l.amenities || {};
+  const rows = AMENITIES.map(([k, label]) => {
+    const on = a[k] === true;
+    return `<div class="am ${on ? "on" : "off"}"><span class="dot"></span>${label}<small>${on ? "متوفر" : "غير متوفر"}</small></div>`;
+  }).join("");
+  const other = l.other_amenities ? `<div class="am other"><span class="dot"></span>مرافق أخرى<small>${esc(l.other_amenities)}</small></div>` : "";
+  return `<div class="amgrid">${rows}${other}</div>`;
+}
+
 async function loadListing() {
   const box = $("listingDetail");
   box.innerHTML = `<div class="empty">جاري التحميل…</div>`;
   const { data: l, error } = await db.from("listings").select("*").eq("id", state.listingId).maybeSingle();
   if (error || !l) { box.innerHTML = `<div class="empty">الإعلان غير موجود أو غير متاح.</div>`; return; }
+  state.listing = l;
   const u = state.user;
   const isStudent = u && state.profile?.account_type !== "provider";
-  let mine = null;
+  let mine = null, contact = null;
   if (u && isStudent) {
     const { data } = await db.from("interest_requests").select("*").eq("listing_id", l.id).eq("student_id", u.id).maybeSingle();
     mine = data;
+    if (mine && mine.status === "accepted") {
+      const { data: c } = await db.rpc("get_listing_contact", { p_listing_id: l.id });
+      contact = Array.isArray(c) ? c[0] : c;
+    }
   }
+  const gallery = (l.photos && l.photos.length)
+    ? `<div class="gallery">${l.photos.map((p) => `<img src="${photoUrl(p)}" alt="" loading="lazy">`).join("")}</div>`
+    : `<div class="limg big"><span>لا توجد صور لهذا الإعلان</span></div>`;
+
   let interestHtml = "";
   if (!u) {
     interestHtml = `<p class="hint">سجّل الدخول بحساب طالب عشان تبعت طلب اهتمام.</p>
@@ -73,30 +114,58 @@ async function loadListing() {
     interestHtml = `<p class="hint">طلبات الاهتمام بتتبعت من حسابات الطلاب.</p>`;
   } else if (mine) {
     interestHtml = `<div class="mystate">تم إرسال طلب اهتمامك — الحالة: <b>${reqLabels[mine.status] || mine.status}</b></div>
-      ${mine.note ? `<div class="hint">ملاحظتك: ${esc(mine.note)}</div>` : ""}`;
+      ${mine.beds_requested ? `<div class="hint">عدد الأسرة المطلوبة: ${esc(mine.beds_requested)}</div>` : ""}
+      ${mine.move_in ? `<div class="hint">الموعد المتوقع للانتقال: ${esc(MOVE_IN[mine.move_in] || mine.move_in)}</div>` : ""}
+      ${mine.note ? `<div class="hint">ملاحظتك: ${esc(mine.note)}</div>` : ""}
+      ${contact ? `<div class="contactbox">
+          <b>بيانات التواصل مع مقدم السكن</b>
+          ${contact.contact_name ? `<div>${esc(contact.contact_name)}</div>` : ""}
+          <div class="contact-actions">
+            ${contact.phone ? `<a class="btn wa" href="tel:+${normPhone(contact.phone)}">اتصال</a>` : ""}
+            ${contact.whatsapp || contact.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(contact.whatsapp || contact.phone)}">واتساب</a>` : ""}
+          </div></div>` : (mine.status === "accepted" ? `<div class="hint">الإدارة وافقت على طلبك، وبيانات التواصل هتظهر هنا قريباً.</div>` : "")}`;
   } else {
+    const bedOptions = Array.from({ length: Math.max(1, l.beds_available || 1) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
     interestHtml = `<form id="interestForm">
-      <label>ملاحظة للمالك (اختياري)<textarea id="interestNote" rows="2" placeholder="مثال: طالب في كلية الطب، محتاج السكن من أول أكتوبر"></textarea></label>
+      <label>عدد الأسرة المطلوبة
+        <select id="reqBeds">
+          ${bedOptions}
+          ${l.type === "شقة كاملة" ? `<option value="0">الشقة كاملة</option>` : ""}
+        </select>
+      </label>
+      <label>الموعد المتوقع للانتقال
+        <select id="reqMove">${Object.entries(MOVE_IN).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      </label>
+      <label>رسالة للمالك (اختياري)<textarea id="interestNote" rows="2" placeholder="مثال: طالب في كلية الطب البيطري"></textarea></label>
       <button type="submit" class="full primary">أنا مهتم بالسكن</button>
     </form>`;
   }
+
   box.innerHTML = `<div class="card listing-detail">
     <button class="link back" data-view="home">→ رجوع للسكن المتاح</button>
-    <div class="limg big"><span>صورة تجريبية</span></div>
+    ${gallery}
     <h2>${esc(l.title)}</h2>
     <div class="tags">
       <span class="tag">${esc(l.area)}</span>
       <span class="tag type">${esc(l.type)}</span>
+      <span class="tag res">${esc(RESIDENCE[l.residence_type] || "")}</span>
       ${l.status !== "approved" ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
       ${isTest(l) ? `<span class="tag test">بيانات تجريبية</span>` : ""}
     </div>
     <div class="price big">${esc(l.price_egp)} جنيه / شهر</div>
+    <div class="facts">
+      <span>الأسرة المتاحة: <b>${esc(l.beds_available ?? 1)}</b></span>
+      ${l.rooms ? `<span>الغرف: <b>${esc(l.rooms)}</b></span>` : ""}
+      <span>نُشر في ${fmtDate(l.created_at)}</span>
+    </div>
     <p class="details">${l.details ? esc(l.details) : "لا توجد تفاصيل إضافية."}</p>
-    <div class="date">نُشر في ${fmtDate(l.created_at)}</div>
-    <div class="notice">إعلان تجريبي للاختبار — ليس سكناً حقيقياً ولا يوجد عنوان أو رقم حقيقي.</div>
+    <h3>المرافق والخدمات</h3>
+    ${amenityGrid(l)}
+    <div class="notice">البيانات التجريبية للاختبار فقط — لا يوجد عنوان أو رقم حقيقي في الإعلانات التجريبية.</div>
     <h3>طلب اهتمام</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
+    <p class="policy">إرسال الطلب مش حجز مؤكد. الإدارة بتراجع الطلب وبتتأكد من توافر السكن عند المالك، وبعد الموافقة بس بتظهر بيانات التواصل.</p>
   </div>`;
   document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; render(); }));
   const f = $("interestForm");
@@ -105,13 +174,27 @@ async function loadListing() {
 
 async function sendInterest(e) {
   e.preventDefault();
+  const beds = +$("reqBeds").value;
   const { error } = await db.from("interest_requests").insert({
     listing_id: state.listingId,
     student_id: state.user.id,
+    beds_requested: beds === 0 ? null : beds,
+    move_in: $("reqMove").value,
     note: $("interestNote").value.trim() || null,
   });
   if (error) { $("interestMsg").textContent = "تعذر الإرسال: " + error.message; return; }
   loadListing();
+}
+
+async function uploadPhotos(files) {
+  const paths = [];
+  for (const f of files) {
+    const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${state.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await db.storage.from("listings").upload(path, f, { cacheControl: "3600", upsert: false });
+    if (!error) paths.push(path);
+  }
+  return paths;
 }
 
 async function loadMine() {
@@ -128,6 +211,8 @@ async function loadMine() {
         <b>${esc(titles[r.listing_id] || "")}</b>
         <span class="tag ${r.status}">${reqLabels[r.status] || r.status}</span>
         <div class="date">${fmtDate(r.created_at)}</div>
+        ${r.beds_requested ? `<div class="details">أسرة مطلوبة: ${esc(r.beds_requested)}</div>` : ""}
+        ${r.move_in ? `<div class="details">موعد الانتقال: ${esc(MOVE_IN[r.move_in] || r.move_in)}</div>` : ""}
         ${r.note ? `<div class="details">${esc(r.note)}</div>` : ""}
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات على إعلاناتك بعد.</div>`;
@@ -161,13 +246,63 @@ async function loadAdmin() {
         <span class="tag ${r.status}">${reqLabels[r.status] || r.status}</span>
         <div class="date">${fmtDate(r.created_at)}</div>
         ${r.note ? `<div class="details">${esc(r.note)}</div>` : ""}
+        <div class="actions">
+          <button class="approve" data-accept="${r.id}">موافقة</button>
+          <button class="reject" data-decline="${r.id}">رفض</button>
+        </div>
       </div>`).join("")
     : `<div class="empty">لا توجد طلبات اهتمام بعد.</div>`;
+  document.querySelectorAll("[data-accept]").forEach((b) => (b.onclick = () => decideRequest(b.dataset.accept, "accepted")));
+  document.querySelectorAll("[data-decline]").forEach((b) => (b.onclick = () => decideRequest(b.dataset.decline, "declined")));
 }
+
+async function decideRequest(id, status) {
+  const { error } = await db.from("interest_requests").update({ status, decided_at: new Date().toISOString(), decided_by: state.user.id }).eq("id", id);
+  if (error) alert("تعذر التحديث: " + error.message);
+  loadAdmin();
+}
+
 async function setStatus(id, status) {
   const { error } = await db.from("listings").update({ status }).eq("id", id);
   if (error) alert("تعذر التحديث: " + error.message);
   loadAdmin();
+}
+
+function profileComplete() {
+  const p = state.profile;
+  if (!p) return false;
+  if (p.account_type === "provider") return !!(p.full_name && p.phone && p.provider_kind);
+  return !!(p.full_name && p.phone && p.college && p.year_level);
+}
+
+async function loadProfileForm() {
+  const p = state.profile || {};
+  const isProv = p.account_type === "provider";
+  $("profileForm").innerHTML = `
+    <label>الاسم الكامل<input id="pfName" value="${esc(p.full_name || "")}" required></label>
+    <div class="cols">
+      <label>رقم الهاتف<input id="pfPhone" value="${esc(p.phone || "")}" inputmode="tel" required></label>
+      <label>رقم واتساب (لو مختلف)<input id="pfWa" value="${esc(p.whatsapp || "")}" inputmode="tel"></label>
+    </div>
+    ${isProv
+      ? `<label>نوع مقدم السكن
+          <select id="pfKind">${Object.entries(PROVIDER_KIND).map(([k, v]) => `<option value="${k}" ${p.provider_kind === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+        </label>`
+      : `<div class="cols">
+          <label>الكلية / الجامعة<input id="pfCollege" value="${esc(p.college || "")}" required></label>
+          <label>الفرقة الدراسية<input id="pfYear" value="${esc(p.year_level || "")}" required></label>
+        </div>`}
+    <button type="submit" class="full">حفظ البيانات</button>
+    <p class="msg" id="pfMsg"></p>`;
+  $("profileForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const patch = { full_name: $("pfName").value.trim(), phone: $("pfPhone").value.trim(), whatsapp: ($("pfWa").value.trim() || null) };
+    if (isProv) patch.provider_kind = $("pfKind").value;
+    else { patch.college = $("pfCollege").value.trim(); patch.year_level = $("pfYear").value.trim(); }
+    const { error } = await db.from("profiles").update(patch).eq("id", state.user.id);
+    if (error) { $("pfMsg").textContent = "تعذر الحفظ: " + error.message; return; }
+    await refresh();
+  };
 }
 
 function renderNav() {
@@ -175,8 +310,9 @@ function renderNav() {
   const btn = (v, t) => `<button data-view="${v}" class="${state.view === v ? "active" : ""}">${t}</button>`;
   $("nav").innerHTML =
     btn("home", "السكن المتاح") +
-    (u ? btn("add", "إضافة سكن") : "") +
+    (u ? btn("add", state.profile?.account_type === "provider" ? "أضف سكنك" : "إضافة سكن") : "") +
     (admin ? btn("admin", "لوحة الإدارة") : "") +
+    (u ? btn("account", "حسابي") : "") +
     (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
   document.querySelectorAll("nav [data-view]").forEach((b) => (b.onclick = async () => {
     if (b.dataset.view === "out") { await db.auth.signOut(); return; }
@@ -188,12 +324,13 @@ function render() {
   const u = state.user;
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
-  ["home", "auth", "add", "admin", "listing"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  ["home", "auth", "add", "admin", "listing", "account"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
   renderNav();
   if (state.view === "home") loadHome();
   if (state.view === "add" && u) loadMine();
   if (state.view === "admin") loadAdmin();
   if (state.view === "listing") loadListing();
+  if (state.view === "account" && u) loadProfileForm();
 }
 
 async function refresh() {
@@ -228,20 +365,47 @@ $("authForm").onsubmit = async (e) => {
     const { data, error } = await db.auth.signUp({ email, password, options: { data: { account_type: $("accountType").value } } });
     if (error) $("msg").textContent = "تعذر إنشاء الحساب: " + error.message;
     else if (!data.session) $("msg").textContent = "تم إنشاء الحساب. افتح رسالة التأكيد على بريدك ثم سجّل الدخول.";
+    else { state.view = "account"; refresh(); }
   }
 };
 
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
-  const { error } = await db.from("listings").insert({
-    title: $("title").value, type: $("type").value, area: $("area").value,
-    price_egp: +$("price").value, details: $("details").value,
-  });
-  if (error) alert("تعذر الإرسال: " + error.message);
-  else { e.target.reset(); loadMine(); }
+  const btn = $("addSubmit");
+  if (!profileComplete()) { alert("كمّل بيانات حسابك الأول من صفحة حسابي."); state.view = "account"; render(); return; }
+  btn.disabled = true; btn.textContent = "جاري الحفظ…";
+  const files = Array.from($("photos").files || []);
+  const paths = files.length ? await uploadPhotos(files) : [];
+  const amenities = {};
+  document.querySelectorAll("[data-am]").forEach((c) => (amenities[c.dataset.am] = c.checked));
+  const { data: ins, error } = await db.from("listings").insert({
+    title: $("title").value,
+    type: $("type").value,
+    area: $("area").value,
+    price_egp: +$("price").value,
+    residence_type: $("resType").value,
+    beds_available: +$("beds").value || 1,
+    rooms: +$("rooms").value || null,
+    details: $("details").value,
+    amenities,
+    other_amenities: $("otherAm").value.trim() || null,
+    photos: paths,
+  }).select("id").maybeSingle();
+  btn.disabled = false; btn.textContent = "إرسال للمراجعة";
+  if (error) { alert("تعذر الإرسال: " + error.message); return; }
+  if (ins && ins.id) {
+    await db.from("listing_contacts").upsert({
+      listing_id: ins.id,
+      contact_name: state.profile.full_name,
+      phone: state.profile.phone,
+      whatsapp: state.profile.whatsapp || state.profile.phone,
+    });
+  }
+  e.target.reset();
+  loadMine();
 };
 
-["fArea", "fType"].forEach((id) => ($(id).onchange = loadHome));
+["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
 $("fPrice").oninput = loadHome;
 db.auth.onAuthStateChange(() => refresh());
 refresh();
