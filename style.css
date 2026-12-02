@@ -272,3 +272,17 @@ footer b{color:var(--navy);font-size:15px}
 }
 
 @media (min-width:720px){.hero{min-height:260px;display:flex;flex-direction:column;justify-content:center}.hero-float{top:36px}}
+
+/* photo gallery + lightbox (step 4) */
+.gallery img{object-fit:contain;background:#eaf0f5;cursor:zoom-in;width:100%}
+@media (max-width:719px){.hf-house{display:none}}
+body.lb-open{overflow:hidden}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(6,18,32,.94);display:flex;align-items:center;justify-content:center}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+.lightbox button{position:absolute;border:0;color:#fff;background:rgba(255,255,255,.14);width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb-close{top:14px;inset-inline-end:14px}
+.lb-prev{top:50%;inset-inline-start:10px;transform:translateY(-50%)}
+.lb-next{top:50%;inset-inline-end:10px;transform:translateY(-50%)}
+.lb-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#d5e3ee;font-size:13px}
+.req .who{font-weight:600;color:var(--ink);margin-top:4px}
