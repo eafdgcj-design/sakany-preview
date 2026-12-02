@@ -6,18 +6,19 @@ import { loadMine } from "./js/provider.js";
 import { loadAdmin } from "./js/admin.js";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
 import { loadProfileForm } from "./js/account.js";
+import { T, applyTexts } from "./js/texts.js";
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
   const btn = (v, t) => `<button data-view="${v}" class="${state.view === v ? "active" : ""}">${t}</button>`;
   $("nav").innerHTML =
-    btn("home", "السكن المتاح") +
-    btn("how", "كيف تعمل سكني") +
-    (u ? btn("add", state.profile?.account_type === "provider" ? "أضف سكنك" : "إضافة سكن") : "") +
-    (u ? `<button data-view="notifs" class="bell ${state.view === "notifs" ? "active" : ""}">الإشعارات <span id="bellCount" class="badge" hidden></span></button>` : "") +
-    (admin ? btn("admin", "لوحة الإدارة") : "") +
-    (u ? btn("account", "حسابي") : "") +
-    (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
+    btn("home", T.nav.available) +
+    btn("how", T.nav.how) +
+    (u ? btn("add", state.profile?.account_type === "provider" ? T.nav.addProvider : T.nav.add) : "") +
+    (u ? `<button data-view="notifs" class="bell ${state.view === "notifs" ? "active" : ""}">${T.nav.notifs} <span id="bellCount" class="badge" hidden></span></button>` : "") +
+    (admin ? btn("admin", T.nav.admin) : "") +
+    (u ? btn("account", T.nav.account) : "") +
+    (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? T.nav.logoutProvider : T.nav.logoutStudent}</button>` : btn("auth", T.nav.login));
   document.querySelectorAll("nav [data-view]").forEach((b) => (b.onclick = async () => {
     if (b.dataset.view === "out") { await db.auth.signOut(); return; }
     state.view = b.dataset.view; render();
@@ -148,6 +149,7 @@ $("adminAddForm").onsubmit = async (e) => {
   loadAdmin();
 };
 
+applyTexts();
 setHooks(render, refresh);
 if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
   const gb = $("googleBtn");
