@@ -4,7 +4,7 @@ import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
 import { loadHome, loadListing, uploadPhotos } from "./js/listings.js";
 import { loadMine } from "./js/provider.js";
-import { loadAdmin } from "./js/admin.js";
+import { loadAdmin } from "./js/admin.js?v=2";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
 import { loadProfileForm, profileComplete } from "./js/account.js";
 import { T, applyTexts } from "./js/texts.js?v=3";
