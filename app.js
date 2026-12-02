@@ -149,6 +149,7 @@ $("adminAddForm").onsubmit = async (e) => {
 };
 
 setHooks(render, refresh);
+if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
