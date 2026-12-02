@@ -2,7 +2,7 @@ import { T } from "./texts.js?v=4";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card } from "./ui.js";
+import { card } from "./ui.js?v=4";
 
 export async function loadAdmin() {
   const { data: all } = await db.from("listings").select("status");
