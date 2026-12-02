@@ -458,6 +458,7 @@ function renderNav() {
   const btn = (v, t) => `<button data-view="${v}" class="${state.view === v ? "active" : ""}">${t}</button>`;
   $("nav").innerHTML =
     btn("home", "السكن المتاح") +
+    btn("how", "كيف تعمل سكني") +
     (u ? btn("add", state.profile?.account_type === "provider" ? "أضف سكنك" : "إضافة سكن") : "") +
     (u ? `<button data-view="notifs" class="bell ${state.view === "notifs" ? "active" : ""}">الإشعارات <span id="bellCount" class="badge" hidden></span></button>` : "") +
     (admin ? btn("admin", "لوحة الإدارة") : "") +
@@ -473,7 +474,7 @@ function render() {
   const u = state.user;
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
-  ["home", "auth", "add", "admin", "listing", "account", "notifs"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  ["home", "auth", "add", "admin", "listing", "account", "notifs", "how"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
   renderNav();
   if (state.view === "home") loadHome();
   if (state.view === "add" && u) loadMine();
@@ -557,6 +558,37 @@ $("addForm").onsubmit = async (e) => {
 };
 
 $("readAll").onclick = markAllRead;
+
+$("adminAddForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const { data: ins, error } = await db.from("listings").insert({
+    title: $("aaTitle").value.trim(),
+    area: $("aaArea").value,
+    type: $("aaType").value,
+    price_egp: +$("aaPrice").value,
+    residence_type: $("aaRes").value,
+    beds_available: +$("aaBeds").value || 1,
+    rooms: +$("aaRooms").value || null,
+    details: $("aaDetails").value.trim(),
+    admin_added: true,
+    status: "approved",
+  }).select("id").maybeSingle();
+  btn.disabled = false;
+  if (error) { $("aaMsg").textContent = "تعذر النشر: " + error.message; return; }
+  if (ins && ins.id) {
+    await db.from("listing_contacts").upsert({
+      listing_id: ins.id,
+      contact_name: $("aaName").value.trim(),
+      phone: $("aaPhone").value.trim(),
+      whatsapp: $("aaWa").value.trim() || $("aaPhone").value.trim(),
+    });
+  }
+  e.target.reset();
+  $("aaMsg").textContent = "تم نشر الإعلان.";
+  loadAdmin();
+};
 setInterval(() => { if (state.user) updateBell(); }, 30000);
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
