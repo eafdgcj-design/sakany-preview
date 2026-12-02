@@ -546,6 +546,7 @@ $("addForm").onsubmit = async (e) => {
   btn.disabled = false; btn.textContent = "إرسال للمراجعة";
   if (error) { alert("تعذر الإرسال: " + error.message); return; }
   if (ins && ins.id) {
+    await db.from("listings").update({ status: "approved" }).eq("id", ins.id);
     await db.from("listing_contacts").upsert({
       listing_id: ins.id,
       contact_name: state.profile.full_name,
@@ -573,7 +574,7 @@ $("adminAddForm").onsubmit = async (e) => {
     rooms: +$("aaRooms").value || null,
     details: $("aaDetails").value.trim(),
     admin_added: true,
-    status: "approved",
+    status: "pending",
   }).select("id").maybeSingle();
   btn.disabled = false;
   if (error) { $("aaMsg").textContent = "تعذر النشر: " + error.message; return; }
