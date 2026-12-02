@@ -1,11 +1,11 @@
-import { T } from "./texts.js?v=3";
+import { T } from "./texts.js?v=4";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
 import { card, amenityGrid } from "./ui.js";
 
 export async function loadHome() {
-  const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("created_at");
+  const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("featured", { ascending: false }).order("featured_at", { ascending: false, nullsFirst: false }).order("created_at");
   if (error) { $("listings").innerHTML = `<div class="empty">${T.js.listings_01}</div>`; return; }
   const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
   const shown = (data || []).filter((l) =>
@@ -91,6 +91,7 @@ export async function loadListing() {
     ${gallery}
     <h2>${esc(l.title)}</h2>
     <div class="tags">
+      ${l.featured ? `<span class="tag featured">★ ${T.featured.badge}</span>` : ""}
       <span class="tag">${esc(l.area)}</span>
       <span class="tag type">${esc(l.type)}</span>
       <span class="tag res">${esc(RESIDENCE[l.residence_type] || "")}</span>
