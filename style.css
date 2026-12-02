@@ -109,3 +109,21 @@ fieldset.amenities legend{font-weight:700;color:#31434f;font-size:14px;padding:0
 .btn{display:inline-block;text-decoration:none;padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;background:var(--teal);color:#fff}
 .btn.wa{background:#25d366;color:#08351b}
 .policy{font-size:12px;color:#7b8f9c;margin:10px 0 0}
+
+/* notifications */
+nav .bell { position: relative; }
+nav .bell .badge {
+  position: absolute; top: -6px; inset-inline-start: -6px; min-width: 18px; height: 18px;
+  border-radius: 9px; background: #d93025; color: #fff; font-size: 11px; line-height: 18px;
+  text-align: center; padding: 0 5px; font-weight: 700;
+}
+nav .bell .badge[hidden] { display: none; }
+.rowhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rowhead h2 { margin: 0; }
+button.ghost { background: #fff; color: #0f6b4f; border: 1px solid #cfe3da; padding: 8px 12px; border-radius: 10px; font: inherit; cursor: pointer; }
+.notif { border: 1px solid #e6e9ee; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+.notif.unread { background: #f2f9f5; border-color: #bfe0cf; }
+.notif b { display: block; margin-bottom: 2px; }
+.notif .date { color: #6b7280; font-size: 13px; margin-top: 4px; }
+.notif .go { margin-top: 8px; }
+.empty { color: #6b7280; padding: 14px 0; }
