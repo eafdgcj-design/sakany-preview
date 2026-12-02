@@ -1,3 +1,4 @@
+import { T } from "./texts.js?v=2";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
@@ -5,13 +6,13 @@ import { card, amenityGrid } from "./ui.js";
 
 export async function loadHome() {
   const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("created_at");
-  if (error) { $("listings").innerHTML = `<div class="empty">تعذر تحميل السكن</div>`; return; }
+  if (error) { $("listings").innerHTML = `<div class="empty">${T.js.listings_01}</div>`; return; }
   const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
   const shown = (data || []).filter((l) =>
     (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
   $("listings").innerHTML = shown.length
     ? shown.map((l) => card(l, { clickable: true })).join("")
-    : `<div class="empty"><b>مفيش سكن مطابق للفلاتر دي دلوقتي</b><br>جرّب توسّع البحث (منطقة تانية أو سعر أعلى)، أو ارجع قريب — إعلانات جديدة بتتضاف باستمرار.</div>`;
+    : `<div class="empty"><b>${T.js.listings_02}</b><br>${T.js.listings_03}</div>`;
   bindOpen();
 }
 
@@ -24,9 +25,9 @@ export function bindOpen() {
 
 export async function loadListing() {
   const box = $("listingDetail");
-  box.innerHTML = `<div class="empty">جاري التحميل…</div>`;
+  box.innerHTML = `<div class="empty">${T.js.listings_04}</div>`;
   const { data: l, error } = await db.from("listings").select("*").eq("id", state.listingId).maybeSingle();
-  if (error || !l) { box.innerHTML = `<div class="empty">الإعلان غير موجود أو غير متاح.</div>`; return; }
+  if (error || !l) { box.innerHTML = `<div class="empty">${T.js.listings_05}</div>`; return; }
   state.listing = l;
   const u = state.user;
   const isStudent = u && state.profile?.account_type !== "provider";
@@ -41,52 +42,52 @@ export async function loadListing() {
   }
   const gallery = (l.photos && l.photos.length)
     ? `<div class="gallery">${l.photos.map((p) => `<img src="${photoUrl(p)}" alt="" loading="lazy">`).join("")}</div>`
-    : `<div class="limg big"><span>لا توجد صور لهذا الإعلان</span></div>`;
+    : `<div class="limg big"><span>${T.js.listings_06}</span></div>`;
 
   let interestHtml = "";
   if (!u) {
-    interestHtml = `<p class="hint">سجّل الدخول بحساب طالب عشان تبعت طلب اهتمام.</p>
-      <button class="full" data-view="auth">دخول / إنشاء حساب</button>`;
+    interestHtml = `<p class="hint">${T.js.listings_07}</p>
+      <button class="full" data-view="auth">${T.js.listings_08}</button>`;
   } else if (!isStudent) {
-    interestHtml = `<p class="hint">طلبات الاهتمام بتتبعت من حسابات الطلاب.</p>`;
+    interestHtml = `<p class="hint">${T.js.listings_09}</p>`;
   } else if (mine) {
-    interestHtml = `<div class="mystate">تم إرسال طلب اهتمامك — الحالة: <b>${reqLabels[mine.status] || mine.status}</b></div>
-      ${mine.beds_requested ? `<div class="hint">عدد الأسرة المطلوبة: ${esc(mine.beds_requested)}</div>` : ""}
-      ${mine.move_in ? `<div class="hint">الموعد المتوقع للانتقال: ${esc(MOVE_IN[mine.move_in] || mine.move_in)}</div>` : ""}
-      ${mine.note ? `<div class="hint">ملاحظتك: ${esc(mine.note)}</div>` : ""}
+    interestHtml = `<div class="mystate">${T.js.listings_10} <b>${reqLabels[mine.status] || mine.status}</b></div>
+      ${mine.beds_requested ? `<div class="hint">${T.js.listings_11} ${esc(mine.beds_requested)}</div>` : ""}
+      ${mine.move_in ? `<div class="hint">${T.js.listings_12} ${esc(MOVE_IN[mine.move_in] || mine.move_in)}</div>` : ""}
+      ${mine.note ? `<div class="hint">${T.js.listings_13} ${esc(mine.note)}</div>` : ""}
       ${contact ? `<div class="contactbox">
-          <b>بيانات التواصل مع مقدم السكن</b>
+          <b>${T.js.listings_14}</b>
           ${contact.contact_name ? `<div>${esc(contact.contact_name)}</div>` : ""}
           <div class="contact-actions">
-            ${contact.phone ? `<a class="btn wa" href="tel:+${normPhone(contact.phone)}">اتصال</a>` : ""}
-            ${contact.whatsapp || contact.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(contact.whatsapp || contact.phone)}">واتساب</a>` : ""}
-          </div></div>` : (mine.status === "accepted" ? `<div class="hint">الإدارة وافقت على طلبك، وبيانات التواصل هتظهر هنا قريباً.</div>` : "")}`;
+            ${contact.phone ? `<a class="btn wa" href="tel:+${normPhone(contact.phone)}">${T.js.account_12}</a>` : ""}
+            ${contact.whatsapp || contact.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(contact.whatsapp || contact.phone)}">${T.js.account_13}</a>` : ""}
+          </div></div>` : (mine.status === "accepted" ? `<div class="hint">${T.js.listings_15}</div>` : "")}`;
   } else {
     const { data: cfg } = await db.from("platform_settings").select("value").eq("key", "max_interest_requests_per_student").maybeSingle();
     const limit = Math.max(1, parseInt(cfg?.value || "1", 10) || 1);
     const { count: openCount } = await db.from("interest_requests").select("id", { count: "exact", head: true }).eq("student_id", u.id).in("status", ["pending", "accepted"]);
     if ((openCount || 0) >= limit) {
-      interestHtml = `<div class="notice">وصلت للحد الأقصى من طلبات الاهتمام (${limit} طلب). تقدر تتابع حالة طلباتك من صفحة "حسابي".</div>`;
+      interestHtml = `<div class="notice">${T.js.listings_16}${limit} ${T.js.listings_17} "${T.js.listings_18}".</div>`;
     } else {
     const bedOptions = Array.from({ length: Math.max(1, l.beds_available || 1) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
     interestHtml = `<form id="interestForm">
-      <label>عدد الأسرة المطلوبة
+      <label>${T.js.listings_19}
         <select id="reqBeds">
           ${bedOptions}
-          ${l.type === "شقة كاملة" ? `<option value="0">الشقة كاملة</option>` : ""}
+          ${l.type === T.js.listings_20 ? `<option value="0">${T.js.listings_21}</option>` : ""}
         </select>
       </label>
-      <label>الموعد المتوقع للانتقال
+      <label>${T.js.listings_22}
         <select id="reqMove">${Object.entries(MOVE_IN).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       </label>
-      <label>رسالة للمالك (اختياري)<textarea id="interestNote" rows="2" placeholder="مثال: طالب في كلية الطب البيطري"></textarea></label>
-      <button type="submit" class="full primary">أنا مهتم بالسكن</button>
+      <label>${T.js.listings_23}<textarea id="interestNote" rows="2" placeholder="${T.js.listings_24}"></textarea></label>
+      <button type="submit" class="full primary">${T.js.listings_25}</button>
     </form>`;
     }
   }
 
   box.innerHTML = `<div class="card listing-detail">
-    <button class="link back" data-view="home">→ رجوع للسكن المتاح</button>
+    <button class="link back" data-view="home">${T.js.listings_26}</button>
     ${gallery}
     <h2>${esc(l.title)}</h2>
     <div class="tags">
@@ -94,22 +95,22 @@ export async function loadListing() {
       <span class="tag type">${esc(l.type)}</span>
       <span class="tag res">${esc(RESIDENCE[l.residence_type] || "")}</span>
       ${l.status !== "approved" ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
-      ${isTest(l) ? `<span class="tag test">بيانات تجريبية</span>` : ""}
+      ${isTest(l) ? `<span class="tag test">${T.js.listings_27}</span>` : ""}
     </div>
-    <div class="price big">${esc(l.price_egp)} جنيه / شهر</div>
+    <div class="price big">${esc(l.price_egp)} ${T.js.listings_28}</div>
     <div class="facts">
-      <span>الأسرة المتاحة: <b>${esc(l.beds_available ?? 1)}</b></span>
-      ${l.rooms ? `<span>الغرف: <b>${esc(l.rooms)}</b></span>` : ""}
-      <span>نُشر في ${fmtDate(l.created_at)}</span>
+      <span>${T.js.listings_29} <b>${esc(l.beds_available ?? 1)}</b></span>
+      ${l.rooms ? `<span>${T.js.listings_30} <b>${esc(l.rooms)}</b></span>` : ""}
+      <span>${T.js.listings_31} ${fmtDate(l.created_at)}</span>
     </div>
-    <p class="details">${l.details ? esc(l.details) : "لا توجد تفاصيل إضافية."}</p>
-    <h3>المرافق والخدمات</h3>
+    <p class="details">${l.details ? esc(l.details) : T.js.listings_32}</p>
+    <h3>${T.js.listings_33}</h3>
     ${amenityGrid(l)}
-    ${isTest(l) ? `<div class="notice">ده إعلان تجريبي للاختبار — مش سكن حقيقي ومفيش عنوان أو رقم حقيقي فيه.</div>` : ""}
-    <h3>طلب اهتمام</h3>
+    ${isTest(l) ? `<div class="notice">${T.js.listings_34}</div>` : ""}
+    <h3>${T.js.admin_05}</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
-    <p class="policy">إرسال الطلب مش حجز مؤكد. الإدارة بتراجع الطلب وبتتأكد من توافر السكن عند المالك، وبعد الموافقة بس بتظهر بيانات التواصل.</p>
+    <p class="policy">${T.js.listings_35}</p>
   </div>`;
   document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); }));
   const f = $("interestForm");
@@ -126,7 +127,7 @@ export async function sendInterest(e) {
     move_in: $("reqMove").value,
     note: $("interestNote").value.trim() || null,
   });
-  if (error) { $("interestMsg").textContent = "تعذر الإرسال: " + error.message; return; }
+  if (error) { $("interestMsg").textContent = T.js.listings_36 + error.message; return; }
   loadListing();
 }
 
