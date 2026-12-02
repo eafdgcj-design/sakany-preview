@@ -11,7 +11,7 @@ export async function loadHome() {
     (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
   $("listings").innerHTML = shown.length
     ? shown.map((l) => card(l, { clickable: true })).join("")
-    : `<div class="empty">لا يوجد سكن مطابق حالياً.</div>`;
+    : `<div class="empty"><b>مفيش سكن مطابق للفلاتر دي دلوقتي</b><br>جرّب توسّع البحث (منطقة تانية أو سعر أعلى)، أو ارجع قريب — إعلانات جديدة بتتضاف باستمرار.</div>`;
   bindOpen();
 }
 
