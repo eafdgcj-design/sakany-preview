@@ -79,3 +79,12 @@ The site uses Supabase Auth with the Google provider; the button (#googleBtn, "�
 Test data removed on 2026-12-02 (banner + all test listings). The old rows are kept as JSON in the table `public._backup_20261202` (RLS on, no policies) if anything needs restoring. SHOW_TEST_BANNER in config.js controls the test banner.
 Done: details page, interest requests, admin review, provider dashboard (add/list/pause/resume/delete/incoming requests), notifications with triggers, profile page + my requests, admin users/settings/counters, admin-added listing on behalf of an owner, the "كيف تعمل سكني" page, design system (mobile-first, navy/cyan), modular js/ split, and Google sign-in (Supabase provider + test user + button).
 Next: none scheduled - the site is ready for a real listing, or for publishing the Google consent screen out of Testing mode when real users arrive.
+
+
+## Texts, font and look (added Dec 2)
+- **All visible wording lives in `js/texts.js`.** Object `T` with nested keys. HTML elements use `data-t="home.heroTitle"` (also `data-t-placeholder`, `data-t-title`, `data-t-alt`); `applyTexts()` fills them. JS modules import `T` and read `T.js.<file>_NN` or `T.nav.*`.
+- **How to change a wording:** edit the string in `js/texts.js`. Then bump `texts.js?v=N` in every import (app.js and js/*.js) and `app.js?v=N` in index.html, otherwise the browser serves the cached old text.
+- **Font:** IBM Plex Sans Arabic (Google Fonts link in index.html). Set only by `--font` in the `:root` block of style.css.
+- **Hero visuals:** `.hero-float` block in index.html (inline SVG icons and chips, no images); styles in the "hero visuals" section at the end of style.css. Chip wording is `home.float*` in texts.js.
+- **Contact button:** `a.support` in index.html, styled at the end of style.css (navy/teal, circle on mobile). Label is `support.label`.
+- Bump `style.css?v=N` in index.html after CSS edits.
