@@ -19,3 +19,61 @@ Static Arabic RTL site (GitHub Pages) + Supabase (auth, profiles, listings with 
 
 ## Migrating data from Base44 (safety net)
 This prototype uses plain tables (profiles, listings, interest requests). If Base44 data is needed, export each entity from the Base44 dashboard (data/entities view, CSV or JSON download, if available on the plan), then import the CSV into the matching Supabase table (Table Editor > Import CSV). Map columns by name. Users cannot be moved with passwords; they re-register. Not verified against the live Base44 app (it was not touched).
+
+
+## Where things live (file and function map)
+```
+index.html      all page markup: <header>, nav container, one <section id="view-*"> per page
+style.css       the whole design system (colors in :root, components, one mobile-first media query at 720px, one at 1000px)
+app.js          all client logic (single ES module, loaded with <script type="module">)
+config.js       window.SAKANY = { SUPABASE_URL, SUPABASE_ANON_KEY }  (public anon key only)
+logo.jpg        the Sakany logo used in the header
+schema.sql      the full database schema (tables, RLS policies, triggers, functions) - run it in the Supabase SQL editor
+```
+
+### app.js, top to bottom
+| Area | What it does |
+| --- | --- |
+| `state` | the whole UI state: `user`, `profile`, `view` (home/auth/add/admin/listing/account/notifs), `listingId`, `listing` |
+| helpers | `$` (getElementById), `esc` (HTML escape), `fmtDate`, `photoUrl` (public storage URL), `normPhone` (Egyptian numbers to `+20…`), `isTest` (detects the test listings by title) |
+| `card(l, opts)` | one listing card. `opts`: `clickable`, `status`, `owner` (pause/resume/delete buttons), `admin` (approve/reject) |
+| `loadHome` | approved listings + the four filters (area, type, residence type, max price) |
+| `loadListing` | the details page: gallery, tags, price, amenities, interest form / existing request / revealed contact, and the per-student request limit |
+| `sendInterest` | inserts the interest request row |
+| `uploadPhotos` | uploads to the `listings` storage bucket and returns the paths |
+| `loadMine` | the provider dashboard: own listings, owner actions, incoming requests |
+| `ownerSetStatus` / `ownerDelete` | pause, resume (back to pending), delete a listing with its requests and contacts |
+| `loadAdmin` | admin page: real counters, pending listings, all requests, then calls `loadUsers` + `loadSettings` |
+| `decideRequest` / `setStatus` | accept/decline a request, approve/reject a listing |
+| `loadUsers` / `loadSettings` | user list with activate/deactivate, and the editable platform limits |
+| `updateBell` / `loadNotifs` / `markAllRead` | the notification bell (polled every 30s), the notifications page, mark-all-read |
+| `profileComplete` / `loadProfileForm` / `loadMyRequests` | the "حسابي" page: profile fields by account type, and the student's own requests with revealed contact |
+| `renderNav` / `render` / `refresh` | navigation, view switching, session + profile bootstrap |
+
+## Database (Supabase project `sakany-test`)
+| Table | Purpose |
+| --- | --- |
+| `profiles` | one row per user (auto-created on signup). `account_type` student/provider, `role` user/admin, name, phone, whatsapp, college, year_level, provider_kind, `is_active` |
+| `listings` | the ads. `status` pending/approved/rejected/paused, residence_type, beds_available, rooms, `amenities` jsonb, `other_amenities`, `photos` text[] (storage paths), `admin_added` |
+| `listing_contacts` | private contact data per listing (name, phone, whatsapp). Never public |
+| `interest_requests` | one row per (listing, student): beds_requested, move_in, note, status pending/accepted/declined, decided_at/by |
+| `platform_settings` | key/value limits: `max_listings_per_provider`, `max_interest_requests_per_student`, `default_max_price` |
+| `notifications` | per-user rows (type, title, body, link_view, link_id, read_at) written by triggers |
+
+Functions and triggers: `is_admin()`, `get_listing_contact(listing_id)` (security definer; owner, admin, or an accepted student only), `notify_admins()`, the notification triggers on listings and interest_requests, `protect_profile_fields` (nobody changes their own role/account_type), `protect_listing_status` (owners cannot self-approve; edits and resume go back to pending).
+Storage: bucket `listings` - public read, authenticated upload, owner delete.
+
+## How to change X
+- **Change colors, spacing, fonts:** `style.css`, the `:root` block at the top. Every component uses those variables.
+- **Add a page:** add `<section id="view-NAME" hidden>` in `index.html`, add `NAME` to the array in `render()`, add a nav button in `renderNav`, and write a `loadNAME()` called from `render()`.
+- **Add a field to a listing:** add the column in Supabase, add it to `schema.sql`, add the input in the `#addForm` markup, read it in the `$("addForm").onsubmit` insert, and render it in `loadListing`.
+- **Add an amenity:** append `[key, "الاسم"]` to `AMENITIES` in `app.js` (the grid, the add form, and the details page all read from that one array).
+- **Change the limits:** from the admin page (إعدادات المنصة), no code needed. The per-student request limit is enforced in `loadListing` before the form is shown.
+- **Change the notification text or who gets it:** the triggers in `schema.sql` (`notify_admins`, the `*_notify` trigger functions).
+- **Change the contact-reveal rule:** `get_listing_contact` in `schema.sql`.
+- **Deploy:** push to `main` on `eafdgcj-design/sakany-test`; GitHub Pages publishes in about a minute. Bump `?v=N` on `app.js` and `style.css` in `index.html` on every change so browsers pick it up.
+- **Add a test account:** sign up on the site, then set `account_type` (and `role='admin'` for an admin) in the Supabase table editor.
+
+## Status
+Done: details page, interest requests, admin review, provider dashboard (add/list/pause/resume/delete/incoming requests), notifications with triggers, profile page + my requests, admin users/settings/counters, design system (mobile-first).
+Next: admin-added listing on behalf of an owner, "كيف تعمل سكني" page, Google sign-in, final design polish, removing the test banner and test listings before real use.
