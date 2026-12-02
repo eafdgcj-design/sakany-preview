@@ -297,3 +297,6 @@ body.lb-open{overflow:hidden}
 .tag.featured{background:linear-gradient(135deg,#f7c04a,#e3a21a);color:#4a2f00;font-weight:800}
 button.feat{background:linear-gradient(135deg,#f7c04a,#e3a21a);color:#4a2f00}
 button.unfeat{background:#fff;color:#8a5a12;border:1.5px solid #e3a21a}
+
+.limg .fbadge{color:#4a2f00;font-size:13px;font-weight:800;top:10px;right:auto;inset-inline-start:10px;left:auto}
+[dir=rtl] .limg .fbadge{right:10px;left:auto}
