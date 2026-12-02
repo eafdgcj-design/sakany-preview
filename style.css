@@ -238,3 +238,35 @@ footer b{color:var(--navy);font-size:15px}
 }
 
 .grid .empty, #listings .empty{grid-column:1/-1}
+
+/* hero visuals (step 3) */
+.hero-float{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hf-house{position:absolute;inset-inline-end:-6px;top:-110px;width:120px;height:120px;color:rgba(255,255,255,.35);pointer-events:none}
+.fchip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:rgba(255,255,255,.95);color:var(--navy);box-shadow:0 8px 20px rgba(3,20,40,.22);animation:fl 5s ease-in-out infinite}
+.fchip svg{width:17px;height:17px;color:#0e9aa7;flex:none}
+.fchip i{font-style:normal}
+.fchip.f2{animation-delay:-1.2s}.fchip.f3{animation-delay:-2.4s}.fchip.f4{animation-delay:-3.6s}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.fchip{animation:none}}
+@media (min-width:720px){
+  .hero-float{position:absolute;inset-inline-end:36px;top:34px;width:300px;height:190px;margin:0;display:block}
+  .hf-house{position:absolute;inset-inline-end:90px;top:10px;width:150px;height:150px}
+  .fchip{position:absolute}
+  .f1{inset-inline-end:0;top:6px}.f2{inset-inline-end:130px;top:70px}.f3{inset-inline-end:10px;top:100px}.f4{inset-inline-end:110px;top:148px}
+  .hero h1,.hero p,.hero-chips{max-width:55%}
+}
+/* contact button */
+.support{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--navy),#0f6a80);color:#fff;
+  border:1px solid rgba(94,214,214,.55);padding:11px 18px;box-shadow:0 10px 26px rgba(11,37,64,.35);letter-spacing:.2px}
+.support svg{color:#5ed6d6;flex:none}
+.support:hover{background:linear-gradient(135deg,#0e3157,#0e8a98)}
+@media (max-width:719px){
+  nav{flex-wrap:wrap;overflow:visible}
+  nav button{padding:8px 12px;font-size:13px}
+  .support{width:50px;height:50px;padding:0;justify-content:center;bottom:14px;inset-inline-start:12px}
+  .support span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .support svg{width:24px;height:24px}
+  .empty{padding-inline:64px;text-align:center}
+  main{padding-bottom:84px}
+}
