@@ -214,3 +214,24 @@ footer{text-align:center;color:#8ba0b2;font-size:13px;padding:20px 14px 40px}
 @media (min-width:1000px){
   .grid{grid-template-columns:repeat(3,1fr)}
 }
+
+/* final polish */
+header{padding:10px 16px}
+.logo-img{width:36px;height:36px}
+.brand-name{font-size:19px}
+.hero{padding:30px 20px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative}
+.hero-chips span{
+  font-size:12px;font-weight:700;color:#e8f6fb;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;
+}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+.empty{line-height:1.8}
+footer b{color:var(--navy);font-size:15px}
+.foot-note{font-size:12px;margin-top:6px;color:#9aacbc}
+.support{box-shadow:0 8px 22px rgba(18,140,126,.28)}
+.lcard .limg span{font-size:12px;font-weight:600;color:#a7bccd}
+@media (min-width:720px){
+  header{padding:12px 24px}
+  .hero{padding:44px 36px}
+}
