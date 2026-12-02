@@ -1,10 +1,10 @@
-import { T } from "./texts.js?v=3";
+import { T } from "./texts.js?v=4";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 export function card(l, opts = {}) {
   const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="" loading="lazy">` : `<span>${T.js.ui_01}</span>`;
-  return `<div class="lcard${opts.clickable ? " clickable" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
-    <div class="limg">${cover}</div>
+  return `<div class="lcard${opts.clickable ? " clickable" : ""}${l.featured ? " featured" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
+    <div class="limg">${cover}${l.featured ? `<span class="fbadge">★ ${T.featured.badge}</span>` : ""}</div>
     <div class="lbody">
       <b>${esc(l.title)}</b>
       <div class="tags">
@@ -22,6 +22,7 @@ export function card(l, opts = {}) {
         ${l.status === "paused" ? `<button class="approve" data-resume="${l.id}">${T.js.ui_06}</button>` : ""}
         <button class="reject" data-del="${l.id}">${T.js.ui_07}</button>
       </div>` : ""}
+      ${opts.feature ? `<div class="actions"><button class="${l.featured ? "unfeat" : "feat"}" data-feature="${l.id}" data-on="${l.featured ? "0" : "1"}">${l.featured ? T.featured.off : T.featured.on}</button></div>` : ""}
       ${opts.admin ? `<div class="actions">
         <button class="approve" data-approve="${l.id}">${T.js.ui_08}</button>
         <button class="reject" data-reject="${l.id}">${T.js.admin_10}</button>
