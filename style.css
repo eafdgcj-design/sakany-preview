@@ -63,3 +63,21 @@ button.reject{background:#c62828}
 .support{position:fixed;bottom:16px;inset-inline-start:16px;background:#25d366;color:#fff;text-decoration:none;
   padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;box-shadow:0 3px 10px #0003;z-index:10}
 footer{text-align:center;color:#7d929e;font-size:12px;padding:18px 10px 70px}
+
+/* details page + interest requests */
+.lcard.clickable{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.lcard.clickable:hover{box-shadow:0 4px 14px #012d5b22;transform:translateY(-1px)}
+.open-hint{font-size:12.5px;color:var(--teal);font-weight:700}
+.listing-detail{display:grid;gap:8px}
+.listing-detail h2{margin:4px 0 0}
+.listing-detail h3{margin:14px 0 4px;color:var(--navy);font-size:16px}
+.limg.big{height:170px;border-radius:14px}
+.price.big{font-size:24px}
+button.link.back{width:auto;text-align:start;font-size:13.5px}
+button.primary{background:var(--orange);color:#3b2500}
+.notice{background:#fff6e5;border:1px dashed #e6c98a;color:#7a4d00;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:6px}
+.req{border:1px solid #e2ebf0;border-radius:12px;padding:10px;margin-bottom:8px;display:grid;gap:4px;background:#fbfdfe}
+.req b{color:var(--navy);font-size:14px}
+.mystate{background:#dff0e2;color:#2e6b34;border-radius:10px;padding:10px;font-size:14px}
+.tag.accepted{background:#dff0e2;color:#2e6b34}
+.tag.declined{background:#fbe0e0;color:#9c2b2b}
