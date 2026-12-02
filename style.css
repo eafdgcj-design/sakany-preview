@@ -270,3 +270,5 @@ footer b{color:var(--navy);font-size:15px}
   .empty{padding-inline:64px;text-align:center}
   main{padding-bottom:84px}
 }
+
+@media (min-width:720px){.hero{min-height:260px;display:flex;flex-direction:column;justify-content:center}.hero-float{top:36px}}
