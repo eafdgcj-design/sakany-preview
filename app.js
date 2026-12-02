@@ -564,8 +564,9 @@ $("adminAddForm").onsubmit = async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
-  const { data: ins, error } = await db.from("listings").insert({
-    title: $("aaTitle").value.trim(),
+  const title = $("aaTitle").value.trim();
+  const { error } = await db.from("listings").insert({
+    title,
     area: $("aaArea").value,
     type: $("aaType").value,
     price_egp: +$("aaPrice").value,
@@ -575,12 +576,14 @@ $("adminAddForm").onsubmit = async (e) => {
     details: $("aaDetails").value.trim(),
     admin_added: true,
     status: "pending",
-  }).select("id").maybeSingle();
+  });
   btn.disabled = false;
   if (error) { $("aaMsg").textContent = "تعذر النشر: " + error.message; return; }
-  if (ins && ins.id) {
+  const { data: found } = await db.from("listings").select("id").eq("title", title).eq("owner_id", state.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (found && found.id) {
+    await db.from("listings").update({ status: "approved" }).eq("id", found.id);
     await db.from("listing_contacts").upsert({
-      listing_id: ins.id,
+      listing_id: found.id,
       contact_name: $("aaName").value.trim(),
       phone: $("aaPhone").value.trim(),
       whatsapp: $("aaWa").value.trim() || $("aaPhone").value.trim(),
