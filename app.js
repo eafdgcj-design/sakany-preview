@@ -12,6 +12,11 @@ const MOVE_IN = {
   asap: "أقرب وقت ممكن",
   agree: "سأتفق مع المالك",
 };
+const SETTING_LABELS = {
+  max_listings_per_provider: "أقصى عدد إعلانات لمقدم السكن",
+  max_interest_requests_per_student: "أقصى عدد طلبات اهتمام للطالب",
+  default_max_price: "سعر السرير الافتراضي (جنيه)",
+};
 const PROVIDER_KIND = { owner: "مالك", broker: "سمسار", company: "شركة عقارية" };
 const AMENITIES = [
   ["water", "المياه"], ["electricity", "الكهرباء"], ["gas", "الغاز الطبيعي"],
@@ -276,12 +281,18 @@ async function markAllRead() {
 
 async function loadAdmin() {
   const { data: all } = await db.from("listings").select("status");
-  const c = { pending: 0, approved: 0, rejected: 0 };
+  const c = { pending: 0, approved: 0, rejected: 0, paused: 0 };
   (all || []).forEach((l) => (c[l.status] = (c[l.status] || 0) + 1));
+  const { count: userCount } = await db.from("profiles").select("id", { count: "exact", head: true });
+  const { count: reqCount } = await db.from("interest_requests").select("id", { count: "exact", head: true });
+  const { count: accCount } = await db.from("interest_requests").select("id", { count: "exact", head: true }).eq("status", "accepted");
   $("stats").innerHTML =
-    `<div class="stat"><b>${c.pending}</b><span>قيد المراجعة</span></div>` +
-    `<div class="stat"><b>${c.approved}</b><span>معتمد</span></div>` +
-    `<div class="stat"><b>${c.rejected}</b><span>مرفوض</span></div>`;
+    `<div class="stat"><b>${c.pending}</b><span>إعلان قيد المراجعة</span></div>` +
+    `<div class="stat"><b>${c.approved}</b><span>إعلان معتمد</span></div>` +
+    `<div class="stat"><b>${c.rejected + c.paused}</b><span>مرفوض / موقوف</span></div>` +
+    `<div class="stat"><b>${userCount || 0}</b><span>مستخدم مسجل</span></div>` +
+    `<div class="stat"><b>${reqCount || 0}</b><span>طلب اهتمام</span></div>` +
+    `<div class="stat"><b>${accCount || 0}</b><span>طلب مقبول</span></div>`;
   const { data } = await db.from("listings").select("*").eq("status", "pending").order("created_at");
   $("pending").innerHTML = (data || []).length
     ? data.map((l) => card(l, { admin: true })).join("")
@@ -310,6 +321,43 @@ async function loadAdmin() {
     : `<div class="empty">لا توجد طلبات اهتمام بعد.</div>`;
   document.querySelectorAll("[data-accept]").forEach((b) => (b.onclick = () => decideRequest(b.dataset.accept, "accepted")));
   document.querySelectorAll("[data-decline]").forEach((b) => (b.onclick = () => decideRequest(b.dataset.decline, "declined")));
+  loadUsers();
+  loadSettings();
+}
+
+async function loadUsers() {
+  const { data } = await db.from("profiles").select("*").order("created_at", { ascending: false }).limit(100);
+  $("users").innerHTML = (data || []).length
+    ? data.map((p) => `<div class="req">
+        <b>${esc(p.full_name || "بدون اسم")}</b>
+        <span class="tag ${p.is_active === false ? "rejected" : "approved"}">${p.is_active === false ? "موقوف" : "نشط"}</span>
+        ${p.role === "admin" ? `<span class="tag">إدارة</span>` : ""}
+        <span class="tag type">${p.account_type === "provider" ? "مقدم سكن" : "طالب"}</span>
+        <div class="date">${esc(p.phone || "بدون رقم")}${p.provider_kind ? " · " + esc(PROVIDER_KIND[p.provider_kind] || p.provider_kind) : ""}${p.college ? " · " + esc(p.college) + " / " + esc(p.year_level || "") : ""}</div>
+        ${p.id !== state.user.id ? `<div class="actions"><button class="${p.is_active === false ? "approve" : "reject"}" data-toggle-user="${p.id}" data-active="${p.is_active === false ? "1" : "0"}">${p.is_active === false ? "تنشيط" : "إيقاف"}</button></div>` : ""}
+      </div>`).join("")
+    : `<div class="empty">لا يوجد مستخدمون.</div>`;
+  document.querySelectorAll("[data-toggle-user]").forEach((b) => (b.onclick = async () => {
+    const { error } = await db.from("profiles").update({ is_active: b.dataset.active === "1" }).eq("id", b.dataset.toggleUser);
+    if (error) alert("تعذر التحديث: " + error.message);
+    loadUsers();
+  }));
+}
+
+async function loadSettings() {
+  const { data } = await db.from("platform_settings").select("key,value").order("key");
+  $("settingsForm").innerHTML =
+    (data || []).map((s) => `<label>${esc(SETTING_LABELS[s.key] || s.key)}
+      <input data-set="${esc(s.key)}" value="${esc(s.value)}">
+    </label>`).join("") +
+    `<button type="submit" class="full">حفظ الإعدادات</button>
+     <p class="msg" id="setMsg"></p>`;
+  $("settingsForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const rows = Array.from(document.querySelectorAll("[data-set]")).map((i) => ({ key: i.dataset.set, value: i.value.trim() }));
+    const { error } = await db.from("platform_settings").upsert(rows, { onConflict: "key" });
+    $("setMsg").textContent = error ? "تعذر الحفظ: " + error.message : "تم الحفظ.";
+  };
 }
 
 async function decideRequest(id, status) {
