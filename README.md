@@ -35,7 +35,7 @@ js/provider.js  provider dashboard: loadMine, ownerSetStatus (pause/resume), own
 js/notifs.js    notification bell + page: updateBell, loadNotifs, markAllRead
 js/admin.js     admin page: loadAdmin, loadUsers, loadSettings, decideRequest, setStatus
 js/account.js   account page: profileComplete, loadProfileForm, loadMyRequests
-config.js       window.SAKANY = { SUPABASE_URL, SUPABASE_ANON_KEY }  (public anon key only)
+config.js       window.SAKANY = { SUPABASE_URL, SUPABASE_ANON_KEY, SHOW_TEST_BANNER, GOOGLE_SIGNIN_ENABLED }  (public anon key only)
 logo.jpg        the Sakany logo used in the header
 schema.sql      the full database schema (tables, RLS policies, triggers, functions) - run it in the Supabase SQL editor
 ```
@@ -66,7 +66,16 @@ Storage: bucket `listings` - public read, authenticated upload, owner delete.
 - **Deploy:** push to `main` on `eafdgcj-design/sakany-test`; GitHub Pages publishes in about a minute. Bump `?v=N` on `app.js` and `style.css` in `index.html` on every change so browsers pick it up.
 - **Add a test account:** sign up on the site, then set `account_type` (and `role='admin'` for an admin) in the Supabase table editor.
 
+## Google sign-in
+The site uses Supabase Auth with the Google provider; the button (#googleBtn, "الدخول بحساب جوجل") is rendered by app.js only when GOOGLE_SIGNIN_ENABLED is true in config.js.
+
+- Google Cloud: project sakany-516515, OAuth client "Sakany Web" (Web application), authorised redirect URI https://wdphdezkayebdmmujivb.supabase.co/auth/v1/callback. The consent screen is in Testing mode, so only the listed test users can sign in (eafdgcj@gmail.com is listed). Publishing the app or adding more testers happens in Google Auth Platform -> Audience.
+- Supabase: Authentication -> Sign In / Providers -> Google is enabled and holds the client ID and secret. The secret lives only in the Supabase dashboard, never in this repo.
+- Supabase: Authentication -> URL Configuration has Site URL https://eafdgcj-design.github.io/sakany-test/ and the redirect allow list entry https://eafdgcj-design.github.io/sakany-test/** .
+- The client calls db.auth.signInWithOAuth with redirectTo = the current page, so the session comes back to the same view.
+- Rotating the secret: Google Cloud -> Clients -> Sakany Web, then paste the new secret in Supabase and save.
+
 ## Status
-Test data removed on 2026-12-02 (banner + all test listings). The old rows are kept as JSON in the table `public._backup_20261202` (RLS on, no policies) if anything needs restoring. `SHOW_TEST_BANNER` in config.js controls the test banner.
-Done: details page, interest requests, admin review, provider dashboard (add/list/pause/resume/delete/incoming requests), notifications with triggers, profile page + my requests, admin users/settings/counters, design system (mobile-first).
-Next: admin-added listing on behalf of an owner, "كيف تعمل سكني" page, Google sign-in, final design polish, removing the test banner and test listings before real use.
+Test data removed on 2026-12-02 (banner + all test listings). The old rows are kept as JSON in the table `public._backup_20261202` (RLS on, no policies) if anything needs restoring. SHOW_TEST_BANNER in config.js controls the test banner.
+Done: details page, interest requests, admin review, provider dashboard (add/list/pause/resume/delete/incoming requests), notifications with triggers, profile page + my requests, admin users/settings/counters, admin-added listing on behalf of an owner, the "كيف تعمل سكني" page, design system (mobile-first, navy/cyan), modular js/ split, and Google sign-in (Supabase provider + test user + button).
+Next: none scheduled - the site is ready for a real listing, or for publishing the Google consent screen out of Testing mode when real users arrive.
