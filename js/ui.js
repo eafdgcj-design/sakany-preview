@@ -1,21 +1,35 @@
 import { T } from "./texts.js?v=4";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
+const IC = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+  door: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r=".8"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
+};
+
 export function card(l, opts = {}) {
-  const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="" loading="lazy">` : `<span>${T.js.ui_01}</span>`;
+  const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="${esc(l.title)}" loading="lazy" decoding="async">` : `<span>${T.js.ui_01}</span>`;
+  const ams = AMENITIES.filter(([k]) => (l.amenities || {})[k] === true).slice(0, 4).map(([, label]) => `<i>${label}</i>`).join("");
+  const showTags = opts.status || isTest(l);
   return `<div class="lcard${opts.clickable ? " clickable" : ""}${l.featured ? " featured" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
-    <div class="limg">${cover}${l.featured ? `<span class="fbadge">★ ${T.featured.badge}</span>` : ""}</div>
+    <div class="limg">${cover}${l.featured ? `<span class="fbadge">★ ${T.featured.badge}</span>` : ""}
+      <span class="rbadge">${esc(RESIDENCE[l.residence_type] || "")}</span>
+      <span class="pricepill">${esc(l.price_egp)}<small>${T.js.listings_28}</small></span>
+    </div>
     <div class="lbody">
       <b>${esc(l.title)}</b>
-      <div class="tags">
-        <span class="tag">${esc(l.area)}</span>
-        <span class="tag type">${esc(l.type)}</span>
-        <span class="tag res">${esc(RESIDENCE[l.residence_type] || "")}</span>
+      <div class="lloc">${IC.pin}<span>${esc(l.area)}</span></div>
+      <div class="lfacts">
+        <span>${IC.home}${esc(l.type)}</span>
+        ${l.beds_available ? `<span>${IC.bed}${esc(l.beds_available)} ${T.js.ui_02}</span>` : ""}
+        ${l.rooms ? `<span>${IC.door}${esc(l.rooms)} ${T.js.ui_03}</span>` : ""}
+      </div>
+      ${ams ? `<div class="lams">${ams}</div>` : ""}
+      ${showTags ? `<div class="tags">
         ${opts.status ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
         ${isTest(l) ? `<span class="tag test">${T.js.listings_27}</span>` : ""}
-      </div>
-      <div class="price">${esc(l.price_egp)} ${T.js.listings_28}</div>
-      <div class="details">${l.beds_available ? `${esc(l.beds_available)} ${T.js.ui_02}` : ""}${l.rooms ? ` · ${esc(l.rooms)} ${T.js.ui_03}` : ""}</div>
+      </div>` : ""}
       ${opts.clickable ? `<div class="open-hint">${T.js.ui_04}</div>` : ""}
       ${opts.owner ? `<div class="actions">
         ${l.status === "approved" ? `<button class="reject" data-pause="${l.id}">${T.js.ui_05}</button>` : ""}

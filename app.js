@@ -1,5 +1,6 @@
 import { db } from "./js/db.js";
 import "./js/lightbox.js";
+import "./js/fx.js?v=1";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
 import { loadHome, loadListing, uploadPhotos } from "./js/listings.js?v=5";
@@ -31,6 +32,7 @@ function render() {
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
   ["home", "auth", "add", "admin", "listing", "account", "notifs", "how"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  document.body.classList.toggle("authed", !!u);
   renderNav();
   if (state.view === "home") loadHome();
   if (state.view === "add" && u) loadMine();
@@ -161,6 +163,15 @@ if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
 }
 if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
+
+document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
+  const g = b.dataset.go;
+  if (g === "browse") { $("fArea").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (g === "how") { state.view = "how"; render(); window.scrollTo(0, 0); return; }
+  state.view = "auth"; render();
+  if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
+  window.scrollTo(0, 0);
+}));
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
 
