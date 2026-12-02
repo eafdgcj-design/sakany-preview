@@ -288,3 +288,12 @@ body.lb-open{overflow:hidden}
 .req .who{font-weight:600;color:var(--ink);margin-top:4px}
 
 .lb-count{direction:ltr}
+
+/* featured listings */
+.limg{position:relative}
+.lcard.featured{border:2px solid #e3a21a;background:linear-gradient(180deg,#fffaf0,#fff 42%);box-shadow:0 10px 30px rgba(227,162,26,.22)}
+.lcard.featured.clickable:hover{border-color:#d18f0c;box-shadow:0 18px 42px rgba(227,162,26,.3)}
+.fbadge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:linear-gradient(135deg,#f7c04a,#e3a21a);color:#4a2f00;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.tag.featured{background:linear-gradient(135deg,#f7c04a,#e3a21a);color:#4a2f00;font-weight:800}
+button.feat{background:linear-gradient(135deg,#f7c04a,#e3a21a);color:#4a2f00}
+button.unfeat{background:#fff;color:#8a5a12;border:1.5px solid #e3a21a}
