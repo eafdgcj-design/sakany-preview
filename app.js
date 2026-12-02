@@ -135,6 +135,12 @@ async function loadListing() {
             ${contact.whatsapp || contact.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(contact.whatsapp || contact.phone)}">واتساب</a>` : ""}
           </div></div>` : (mine.status === "accepted" ? `<div class="hint">الإدارة وافقت على طلبك، وبيانات التواصل هتظهر هنا قريباً.</div>` : "")}`;
   } else {
+    const { data: cfg } = await db.from("platform_settings").select("value").eq("key", "max_interest_requests_per_student").maybeSingle();
+    const limit = Math.max(1, parseInt(cfg?.value || "1", 10) || 1);
+    const { count: openCount } = await db.from("interest_requests").select("id", { count: "exact", head: true }).eq("student_id", u.id).in("status", ["pending", "accepted"]);
+    if ((openCount || 0) >= limit) {
+      interestHtml = `<div class="notice">وصلت للحد الأقصى من طلبات الاهتمام (${limit} طلب). تقدر تتابع حالة طلباتك من صفحة "حسابي".</div>`;
+    } else {
     const bedOptions = Array.from({ length: Math.max(1, l.beds_available || 1) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
     interestHtml = `<form id="interestForm">
       <label>عدد الأسرة المطلوبة
@@ -149,6 +155,7 @@ async function loadListing() {
       <label>رسالة للمالك (اختياري)<textarea id="interestNote" rows="2" placeholder="مثال: طالب في كلية الطب البيطري"></textarea></label>
       <button type="submit" class="full primary">أنا مهتم بالسكن</button>
     </form>`;
+    }
   }
 
   box.innerHTML = `<div class="card listing-detail">
@@ -171,7 +178,7 @@ async function loadListing() {
     <p class="details">${l.details ? esc(l.details) : "لا توجد تفاصيل إضافية."}</p>
     <h3>المرافق والخدمات</h3>
     ${amenityGrid(l)}
-    <div class="notice">البيانات التجريبية للاختبار فقط — لا يوجد عنوان أو رقم حقيقي في الإعلانات التجريبية.</div>
+    ${isTest(l) ? `<div class="notice">ده إعلان تجريبي للاختبار — مش سكن حقيقي ومفيش عنوان أو رقم حقيقي فيه.</div>` : ""}
     <h3>طلب اهتمام</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
@@ -407,6 +414,43 @@ async function loadProfileForm() {
     if (error) { $("pfMsg").textContent = "تعذر الحفظ: " + error.message; return; }
     await refresh();
   };
+  if (isProv) { $("myReqsCard").hidden = true; }
+  else { $("myReqsCard").hidden = false; loadMyRequests(); }
+}
+
+async function loadMyRequests() {
+  const box = $("myReqs");
+  if (!box) return;
+  const { data } = await db.from("interest_requests").select("*").eq("student_id", state.user.id).order("created_at", { ascending: false });
+  const ids = [...new Set((data || []).map((r) => r.listing_id))];
+  let titles = {};
+  if (ids.length) {
+    const { data: ls } = await db.from("listings").select("id,title").in("id", ids);
+    titles = Object.fromEntries((ls || []).map((l) => [l.id, l.title]));
+  }
+  const contacts = {};
+  for (const r of (data || [])) {
+    if (r.status === "accepted") {
+      const { data: c } = await db.rpc("get_listing_contact", { p_listing_id: r.listing_id });
+      const row = Array.isArray(c) ? c[0] : c;
+      if (row) contacts[r.listing_id] = row;
+    }
+  }
+  box.innerHTML = (data || []).length
+    ? data.map((r) => `<div class="req">
+        <b>${esc(titles[r.listing_id] || "إعلان غير متاح")}</b>
+        <span class="tag ${r.status}">${reqLabels[r.status] || r.status}</span>
+        <div class="date">${fmtDate(r.created_at)}</div>
+        ${r.beds_requested ? `<div class="details">أسرة مطلوبة: ${esc(r.beds_requested)}</div>` : ""}
+        ${r.move_in ? `<div class="details">موعد الانتقال: ${esc(MOVE_IN[r.move_in] || r.move_in)}</div>` : ""}
+        ${contacts[r.listing_id] ? `<div class="contact-actions">
+            ${contacts[r.listing_id].phone ? `<a class="btn wa" href="tel:+${normPhone(contacts[r.listing_id].phone)}">اتصال</a>` : ""}
+            ${contacts[r.listing_id].whatsapp || contacts[r.listing_id].phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(contacts[r.listing_id].whatsapp || contacts[r.listing_id].phone)}">واتساب</a>` : ""}
+          </div>` : ""}
+        <div class="actions"><button class="ghost" data-open2="${r.listing_id}">فتح الإعلان</button></div>
+      </div>`).join("")
+    : `<div class="empty">ما بعتّش طلبات اهتمام لحد الآن.</div>`;
+  document.querySelectorAll("[data-open2]").forEach((b) => (b.onclick = () => { state.listingId = b.dataset.open2; state.view = "listing"; render(); }));
 }
 
 function renderNav() {
