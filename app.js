@@ -5,7 +5,7 @@ import { loadHome, loadListing } from "./js/listings.js";
 import { loadMine } from "./js/provider.js";
 import { loadAdmin } from "./js/admin.js";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
-import { loadProfileForm } from "./js/account.js";
+import { loadProfileForm, profileComplete } from "./js/account.js";
 import { T, applyTexts } from "./js/texts.js?v=3";
 
 function renderNav() {
