@@ -1,4 +1,4 @@
-import { esc, labels, RESIDENCE, isTest, photoUrl } from "./util.js";
+import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 export function card(l, opts = {}) {
   const cover = (l.photos && l.photos.length) ? `<img src="${photoUrl(l.photos[0])}" alt="" loading="lazy">` : `<span>صورة تجريبية</span>`;
