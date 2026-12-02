@@ -1,11 +1,11 @@
-import { T } from "./texts.js?v=3";
+import { T } from "./texts.js?v=4";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
 import { card } from "./ui.js";
 
 export async function loadMine() {
-  const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("created_at", { ascending: false });
+  const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("featured", { ascending: false }).order("created_at", { ascending: false });
   $("mine").innerHTML = (data || []).length
     ? data.map((l) => card(l, { status: true, owner: true })).join("")
     : `<div class="empty">${T.js.provider_01}</div>`;
