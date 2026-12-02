@@ -89,6 +89,8 @@ export async function loadListing() {
   box.innerHTML = `<div class="card listing-detail">
     <button class="link back" data-view="home">${T.js.listings_26}</button>
     ${gallery}
+    <div class="dgrid">
+    <div class="dmain">
     <h2>${esc(l.title)}</h2>
     <div class="tags">
       ${l.featured ? `<span class="tag featured">★ ${T.featured.badge}</span>` : ""}
@@ -98,7 +100,6 @@ export async function loadListing() {
       ${l.status !== "approved" ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
       ${isTest(l) ? `<span class="tag test">${T.js.listings_27}</span>` : ""}
     </div>
-    <div class="price big">${esc(l.price_egp)} ${T.js.listings_28}</div>
     <div class="facts">
       <span>${T.js.listings_29} <b>${esc(l.beds_available ?? 1)}</b></span>
       ${l.rooms ? `<span>${T.js.listings_30} <b>${esc(l.rooms)}</b></span>` : ""}
@@ -108,10 +109,15 @@ export async function loadListing() {
     <h3>${T.js.listings_33}</h3>
     ${amenityGrid(l)}
     ${isTest(l) ? `<div class="notice">${T.js.listings_34}</div>` : ""}
+    </div>
+    <aside class="dside">
+    <div class="price big">${esc(l.price_egp)} ${T.js.listings_28}</div>
     <h3>${T.js.admin_05}</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
     <p class="policy">${T.js.listings_35}</p>
+    </aside>
+    </div>
   </div>`;
   document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); }));
   const f = $("interestForm");

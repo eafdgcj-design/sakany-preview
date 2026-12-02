@@ -348,3 +348,22 @@ body.lb-open{overflow:hidden}
   [dir=rtl] .hero-photo{inset-inline-end:auto;inset-inline-start:0;left:0;right:auto;-webkit-mask-image:linear-gradient(to right,#000 55%,transparent 100%);mask-image:linear-gradient(to right,#000 55%,transparent 100%)}
   .hf-house{display:none}
 }
+
+/* details layout */
+.dside{background:linear-gradient(160deg,#f7fbff,#eef6fc);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:14px}
+.dside .price.big{margin-bottom:6px}
+.dside .contactbox{background:#fff}
+@media (min-width:900px){
+  .dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start}
+  .dside{position:sticky;top:84px;margin-top:0}
+}
+/* forms: file input, request/notice accents */
+input[type=file]{padding:10px;background:#f4f9fd;border-style:dashed;cursor:pointer}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:8px 14px;margin-inline-end:12px;background:var(--navy);color:#fff;cursor:pointer}
+.req{position:relative;padding-inline-start:20px}
+.req::before{content:"";position:absolute;inset-block:12px;inset-inline-start:8px;width:4px;border-radius:3px;background:#cfe0ee}
+.req:has(.tag.pending)::before{background:#f0b445}
+.req:has(.tag.accepted)::before,.req:has(.tag.approved)::before{background:var(--ok)}
+.req:has(.tag.declined)::before,.req:has(.tag.rejected)::before{background:var(--danger)}
+#addForm .cols,#adminAddForm .cols{gap:0 14px}
+#addForm button[type=submit]{padding:14px;font-size:16px}
