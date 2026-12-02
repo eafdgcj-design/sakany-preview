@@ -78,3 +78,37 @@ create policy "admin deletes" on public.listings for delete to authenticated
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_admin());
+
+-- ============ interest requests (student taps "أنا مهتم" on a listing) ============
+create table if not exists public.interest_requests (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  note text,
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now(),
+  unique (listing_id, student_id)
+);
+alter table public.interest_requests enable row level security;
+grant select, insert, update on public.interest_requests to authenticated;
+
+drop policy if exists "student inserts own request" on public.interest_requests;
+drop policy if exists "student reads own request" on public.interest_requests;
+drop policy if exists "owner reads requests on own listings" on public.interest_requests;
+drop policy if exists "admin reads all requests" on public.interest_requests;
+drop policy if exists "owner updates requests on own listings" on public.interest_requests;
+drop policy if exists "admin updates requests" on public.interest_requests;
+
+create policy "student inserts own request" on public.interest_requests for insert to authenticated
+  with check (student_id = auth.uid());
+create policy "student reads own request" on public.interest_requests for select to authenticated
+  using (student_id = auth.uid());
+create policy "owner reads requests on own listings" on public.interest_requests for select to authenticated
+  using (exists (select 1 from public.listings l where l.id = listing_id and l.owner_id = auth.uid()));
+create policy "admin reads all requests" on public.interest_requests for select to authenticated
+  using (public.is_admin());
+create policy "owner updates requests on own listings" on public.interest_requests for update to authenticated
+  using (exists (select 1 from public.listings l where l.id = listing_id and l.owner_id = auth.uid()))
+  with check (exists (select 1 from public.listings l where l.id = listing_id and l.owner_id = auth.uid()));
+create policy "admin updates requests" on public.interest_requests for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
