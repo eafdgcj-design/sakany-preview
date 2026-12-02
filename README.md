@@ -81,10 +81,31 @@ Done: details page, interest requests, admin review, provider dashboard (add/lis
 Next: none scheduled - the site is ready for a real listing, or for publishing the Google consent screen out of Testing mode when real users arrive.
 
 
-## Texts, font and look (added Dec 2)
+## Texts, font and look
 - **All visible wording lives in `js/texts.js`.** Object `T` with nested keys. HTML elements use `data-t="home.heroTitle"` (also `data-t-placeholder`, `data-t-title`, `data-t-alt`); `applyTexts()` fills them. JS modules import `T` and read `T.js.<file>_NN` or `T.nav.*`.
 - **How to change a wording:** edit the string in `js/texts.js`. Then bump `texts.js?v=N` in every import (app.js and js/*.js) and `app.js?v=N` in index.html, otherwise the browser serves the cached old text.
-- **Font:** IBM Plex Sans Arabic (Google Fonts link in index.html). Set only by `--font` in the `:root` block of style.css.
-- **Hero visuals:** `.hero-float` block in index.html (inline SVG icons and chips, no images); styles in the "hero visuals" section at the end of style.css. Chip wording is `home.float*` in texts.js.
-- **Contact button:** `a.support` in index.html, styled at the end of style.css (navy/teal, circle on mobile). Label is `support.label`.
-- Bump `style.css?v=N` in index.html after CSS edits.
+
+### Design system (v3, Dec 2026)
+Everything is in `style.css`, starting with the `:root` token block. Change a token there and the whole site follows.
+- **Colour:** `--navy-900/800/700/600` (structure, header, footer), `--teal/--teal-600` (accent, links, focus), `--amber/--amber-600` (primary call to action, featured), `--sand-50/100/200` (page and card surfaces), `--ink/--ink-2/--muted` (text), `--ok/--warn/--danger` (states). Never hard-code a hex in a component; use a token.
+- **Spacing:** `--s-1` (4px) to `--s-9` (72px), a 4px scale. Sections use `--s-8`/`--s-9`, cards `--s-4`/`--s-5`.
+- **Type:** `--fs-xs` to `--fs-4xl`. Headings use `--font-h` (Cairo 600-900); body uses `--font`. Arabic needs the larger line-height set on `body`, don't tighten it.
+- **Shape and depth:** `--r-sm/--r/--r-lg/--r-pill` radii and `--e-1/--e-2/--e-3` elevations. Cards sit on `--e-1`, floating things (search bar, sticky panel) on `--e-3`.
+- **Visual language:** arch frames (a large top radius) on hero photos and step numbers, a star-lattice pattern (`--pattern`, used on the hero, the CTA band and the footer), photo-first listing cards, a bento photo gallery on the details page, and a sticky price/request panel.
+- **Components:** `.hero-*` (home hero), `.searchbar` + `#areaChips`, `.lcard` (listing card), `.gallery` + `.gcount`, `.dgrid`/`.dside` (details layout), `.stats`/`.stat` (admin counters), `.subnav` (chips), `.filepick` (photo picker), `.notif` (notifications), `.empty` (empty state), `.skel` (loading skeleton), `.foot-grid` (footer).
+- **States:** every list has a loading skeleton, an empty state and, where a query can fail, an error state with a retry. Empty states must not invent content.
+- **Motion:** `js/fx.js` adds the scroll reveal and the header's scrolled state; `prefers-reduced-motion` turns all of it off. Keep new animation inside that guard.
+- **Mobile first:** base styles are the phone layout; `@media (min-width:720px)` and `(min-width:1000px)` add the wider layouts. The details page reorders its side panel above the long sections below 900px.
+
+### Hero and section photos
+`img/hero.jpg` and `img/band.jpg` are free-licence photos from Pexels, used only as decorative backgrounds behind a navy gradient in the home hero and the closing CTA band. They are never used inside listing cards, listing photos or the details gallery; those always come from the listing's own `photos` in Supabase.
+- hero.jpg: https://www.pexels.com/photo/modern-bedroom-with-elegant-decor-and-ample-lighting-36777975
+- band.jpg: https://www.pexels.com/photo/modern-sunlit-bedroom-interior-design-36777598
+
+### Cache busting
+After editing CSS, JS or texts, bump the `?v=N` query on `style.css` and `app.js` in index.html, and on the module imports inside app.js / js/*.js (`texts.js?v=`, `ui.js?v=`, `listings.js?v=`). GitHub Pages serves these with a long cache, so an unbumped file can keep an old copy in the browser.
+
+### Branches and preview
+- `main` is the live prototype (https://eafdgcj-design.github.io/sakany-test/).
+- `redesign` holds the visual overhaul. Nothing is merged into `main` from it.
+- The copy repo `eafdgcj-design/sakany-preview` publishes its own `redesign` branch at https://eafdgcj-design.github.io/sakany-preview/ so the new design can be opened on a phone without touching `main`. It is a snapshot, not a live mirror.

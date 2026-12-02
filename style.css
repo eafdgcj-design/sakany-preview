@@ -154,6 +154,10 @@ input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;bor
 .limg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),opacity .5s}
 .limg img.p2{opacity:0}
 .lcard.clickable:hover .limg img.p1{transform:scale(1.06)}
+/* owner actions: pause/resume are reversible, keep them neutral; delete stays danger */
+.actions [data-pause],.actions [data-resume]{background:#fff;color:var(--navy-700);border:1.5px solid var(--line)}
+.actions [data-pause]:hover,.actions [data-resume]:hover{border-color:var(--amber);color:var(--amber-600);background:#fff}
+
 @media (hover:hover){.lcard.clickable:hover .limg img.p2{opacity:1;transform:scale(1.04)}}
 .limg::after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(transparent,rgba(6,20,39,.66));pointer-events:none;z-index:1}
 .limg.big{aspect-ratio:16/9;border-radius:var(--r-sm)}
