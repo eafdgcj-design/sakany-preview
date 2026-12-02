@@ -24,31 +24,23 @@ This prototype uses plain tables (profiles, listings, interest requests). If Bas
 ## Where things live (file and function map)
 ```
 index.html      all page markup: <header>, nav container, one <section id="view-*"> per page
-style.css       the whole design system (colors in :root, components, one mobile-first media query at 720px, one at 1000px)
-app.js          all client logic (single ES module, loaded with <script type="module">)
+style.css       the whole design system (colors in :root, components, mobile-first media queries at 720px and 1000px)
+app.js          the entry point: navigation, view switching, session bootstrap, form wiring
+js/db.js        the Supabase client (createClient with the public anon key from config.js)
+js/util.js      shared helpers + constants: $ , esc, fmtDate, photoUrl, normPhone, isTest, labels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS
+js/state.js     the shared UI state (user, profile, view, listingId) + the render/refresh hooks (setHooks, rerender, refreshApp)
+js/ui.js        presentational pieces: card(listing, opts) and amenityGrid(listing)
+js/listings.js  public side: loadHome (filters), loadListing (details page + interest form + request limit), sendInterest, uploadPhotos
+js/provider.js  provider dashboard: loadMine, ownerSetStatus (pause/resume), ownerDelete
+js/notifs.js    notification bell + page: updateBell, loadNotifs, markAllRead
+js/admin.js     admin page: loadAdmin, loadUsers, loadSettings, decideRequest, setStatus
+js/account.js   account page: profileComplete, loadProfileForm, loadMyRequests
 config.js       window.SAKANY = { SUPABASE_URL, SUPABASE_ANON_KEY }  (public anon key only)
 logo.jpg        the Sakany logo used in the header
 schema.sql      the full database schema (tables, RLS policies, triggers, functions) - run it in the Supabase SQL editor
 ```
 
-### app.js, top to bottom
-| Area | What it does |
-| --- | --- |
-| `state` | the whole UI state: `user`, `profile`, `view` (home/auth/add/admin/listing/account/notifs), `listingId`, `listing` |
-| helpers | `$` (getElementById), `esc` (HTML escape), `fmtDate`, `photoUrl` (public storage URL), `normPhone` (Egyptian numbers to `+20…`), `isTest` (detects the test listings by title) |
-| `card(l, opts)` | one listing card. `opts`: `clickable`, `status`, `owner` (pause/resume/delete buttons), `admin` (approve/reject) |
-| `loadHome` | approved listings + the four filters (area, type, residence type, max price) |
-| `loadListing` | the details page: gallery, tags, price, amenities, interest form / existing request / revealed contact, and the per-student request limit |
-| `sendInterest` | inserts the interest request row |
-| `uploadPhotos` | uploads to the `listings` storage bucket and returns the paths |
-| `loadMine` | the provider dashboard: own listings, owner actions, incoming requests |
-| `ownerSetStatus` / `ownerDelete` | pause, resume (back to pending), delete a listing with its requests and contacts |
-| `loadAdmin` | admin page: real counters, pending listings, all requests, then calls `loadUsers` + `loadSettings` |
-| `decideRequest` / `setStatus` | accept/decline a request, approve/reject a listing |
-| `loadUsers` / `loadSettings` | user list with activate/deactivate, and the editable platform limits |
-| `updateBell` / `loadNotifs` / `markAllRead` | the notification bell (polled every 30s), the notifications page, mark-all-read |
-| `profileComplete` / `loadProfileForm` / `loadMyRequests` | the "حسابي" page: profile fields by account type, and the student's own requests with revealed contact |
-| `renderNav` / `render` / `refresh` | navigation, view switching, session + profile bootstrap |
+Modules talk through `js/state.js`: a view module that needs to switch pages calls `rerender()` (and `refreshApp()` after a profile change), so no module imports `app.js` and there are no import cycles. The `card()` helper in `js/ui.js` is the single place a listing card is rendered; its `opts` are `clickable`, `status`, `owner` (pause/resume/delete) and `admin` (approve/reject).
 
 ## Database (Supabase project `sakany-test`)
 | Table | Purpose |
