@@ -6,7 +6,7 @@ import { loadMine } from "./js/provider.js";
 import { loadAdmin } from "./js/admin.js";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
 import { loadProfileForm } from "./js/account.js";
-import { T, applyTexts } from "./js/texts.js";
+import { T, applyTexts } from "./js/texts.js?v=2";
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
@@ -54,10 +54,10 @@ async function refresh() {
 
 $("toggleAuth").onclick = () => {
   state.mode = state.mode === "login" ? "signup" : "login";
-  $("authTitle").textContent = state.mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد";
-  $("authSubmit").textContent = state.mode === "login" ? "دخول" : "إنشاء الحساب";
+  $("authTitle").textContent = state.mode === "login" ? T.js.app_01 : T.js.app_02;
+  $("authSubmit").textContent = state.mode === "login" ? T.js.app_03 : T.js.app_04;
   $("typeRow").hidden = state.mode === "login";
-  $("toggleAuth").textContent = state.mode === "login" ? "ليس لديك حساب؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول";
+  $("toggleAuth").textContent = state.mode === "login" ? T.js.app_05 : T.js.app_06;
   $("msg").textContent = "";
 };
 
@@ -67,11 +67,11 @@ $("authForm").onsubmit = async (e) => {
   const email = $("email").value, password = $("password").value;
   if (state.mode === "login") {
     const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) $("msg").textContent = "تعذر الدخول: " + error.message;
+    if (error) $("msg").textContent = T.js.app_07 + error.message;
   } else {
     const { data, error } = await db.auth.signUp({ email, password, options: { data: { account_type: $("accountType").value } } });
-    if (error) $("msg").textContent = "تعذر إنشاء الحساب: " + error.message;
-    else if (!data.session) $("msg").textContent = "تم إنشاء الحساب. افتح رسالة التأكيد على بريدك ثم سجّل الدخول.";
+    if (error) $("msg").textContent = T.js.app_08 + error.message;
+    else if (!data.session) $("msg").textContent = T.js.app_09;
     else { state.view = "account"; refresh(); }
   }
 };
@@ -79,8 +79,8 @@ $("authForm").onsubmit = async (e) => {
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("addSubmit");
-  if (!profileComplete()) { alert("كمّل بيانات حسابك الأول من صفحة حسابي."); state.view = "account"; render(); return; }
-  btn.disabled = true; btn.textContent = "جاري الحفظ…";
+  if (!profileComplete()) { alert(T.js.app_10); state.view = "account"; render(); return; }
+  btn.disabled = true; btn.textContent = T.js.app_11;
   const files = Array.from($("photos").files || []);
   const paths = files.length ? await uploadPhotos(files) : [];
   const amenities = {};
@@ -98,8 +98,8 @@ $("addForm").onsubmit = async (e) => {
     other_amenities: $("otherAm").value.trim() || null,
     photos: paths,
   }).select("id").maybeSingle();
-  btn.disabled = false; btn.textContent = "إرسال للمراجعة";
-  if (error) { alert("تعذر الإرسال: " + error.message); return; }
+  btn.disabled = false; btn.textContent = T.js.app_12;
+  if (error) { alert(T.js.listings_36 + error.message); return; }
   if (ins && ins.id) {
     await db.from("listings").update({ status: "approved" }).eq("id", ins.id);
     await db.from("listing_contacts").upsert({
@@ -133,7 +133,7 @@ $("adminAddForm").onsubmit = async (e) => {
     status: "pending",
   });
   btn.disabled = false;
-  if (error) { $("aaMsg").textContent = "تعذر النشر: " + error.message; return; }
+  if (error) { $("aaMsg").textContent = T.js.app_13 + error.message; return; }
   const { data: found } = await db.from("listings").select("id").eq("title", title).eq("owner_id", state.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (found && found.id) {
     await db.from("listings").update({ status: "approved" }).eq("id", found.id);
@@ -145,7 +145,7 @@ $("adminAddForm").onsubmit = async (e) => {
     });
   }
   e.target.reset();
-  $("aaMsg").textContent = "تم نشر الإعلان.";
+  $("aaMsg").textContent = T.js.app_14;
   loadAdmin();
 };
 
