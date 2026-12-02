@@ -2,7 +2,7 @@ import { T } from "./texts.js?v=4";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card, amenityGrid } from "./ui.js";
+import { card, amenityGrid } from "./ui.js?v=4";
 
 export async function loadHome() {
   const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("featured", { ascending: false }).order("featured_at", { ascending: false, nullsFirst: false }).order("created_at");
