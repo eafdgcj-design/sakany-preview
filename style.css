@@ -81,3 +81,31 @@ button.primary{background:var(--orange);color:#3b2500}
 .mystate{background:#dff0e2;color:#2e6b34;border-radius:10px;padding:10px;font-size:14px}
 .tag.accepted{background:#dff0e2;color:#2e6b34}
 .tag.declined{background:#fbe0e0;color:#9c2b2b}
+
+/* photos */
+.limg img{width:100%;height:100%;object-fit:cover;display:block}
+.limg{overflow:hidden}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.gallery img{width:100%;height:120px;object-fit:cover;border-radius:12px;border:1px solid #dde7ec}
+/* amenities */
+.amgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.am{display:flex;align-items:center;gap:6px;font-size:13px;background:#f6f9fb;border:1px solid #e3ecf1;border-radius:10px;padding:7px 9px;color:#33475a}
+.am small{margin-inline-start:auto;font-size:11px;font-weight:700}
+.am .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.am.on .dot{background:#2e7d32}
+.am.on small{color:#2e7d32}
+.am.off .dot{background:#c62828}
+.am.off small{color:#c62828}
+.amgrid.form{margin:6px 0}
+.amchk{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;font-size:13px}
+.amchk input{width:auto;margin:0}
+fieldset.amenities{border:1px solid #e0e9ef;border-radius:12px;padding:10px 12px;margin:10px 0}
+fieldset.amenities legend{font-weight:700;color:#31434f;font-size:14px;padding:0 6px}
+/* details extras */
+.facts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#4a5f6e}
+.tag.res{background:#eef7ee;color:#2e6b34}
+.contactbox{margin-top:8px;background:#f0f7ff;border:1px solid #cfe2f7;border-radius:12px;padding:10px;display:grid;gap:6px}
+.contact-actions{display:flex;gap:8px}
+.btn{display:inline-block;text-decoration:none;padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;background:var(--teal);color:#fff}
+.btn.wa{background:#25d366;color:#08351b}
+.policy{font-size:12px;color:#7b8f9c;margin:10px 0 0}
