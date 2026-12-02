@@ -394,10 +394,12 @@ body.lb-open{overflow:hidden}
   .searchbar{margin:-52px var(--s-8) 0;padding:var(--s-5) var(--s-6)}
   .filters{grid-template-columns:repeat(4,1fr);align-items:end}
   .cols{grid-template-columns:1fr 1fr}
+  .cols:has(> :nth-child(3)){grid-template-columns:repeat(3,1fr)}
+  #view-how .amgrid{grid-template-columns:1fr 1fr!important}
   .grid{grid-template-columns:repeat(2,1fr)}
   .stats{grid-template-columns:repeat(6,1fr)}
   .amgrid{grid-template-columns:repeat(3,1fr)}
-  .amgrid.form{grid-template-columns:repeat(2,1fr)}
+  .amgrid.form{grid-template-columns:repeat(4,1fr)}
   .card{padding:var(--s-6)}
   .trust{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:repeat(2,1fr)}
