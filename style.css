@@ -26,7 +26,7 @@ header{
 .logo-img{width:40px;height:40px;border-radius:12px;object-fit:cover;background:#fff;padding:2px}
 .brand-name{font-weight:800;font-size:20px;letter-spacing:.2px;display:flex;align-items:baseline;gap:6px}
 .brand-name small{font-weight:600;font-size:11px;opacity:.72;letter-spacing:1.5px;text-transform:uppercase}
-nav{display:flex;flex-wrap:wrap;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}
+nav{display:flex;flex-wrap:nowrap;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 nav::-webkit-scrollbar{display:none}
 nav button{
   background:rgba(255,255,255,.1);color:#eaf4ff;border:1px solid rgba(255,255,255,.16);
@@ -197,7 +197,7 @@ footer{text-align:center;color:#8ba0b2;font-size:13px;padding:20px 14px 40px}
 /* tablet / desktop */
 @media (min-width:720px){
   header{padding:14px 24px;flex-wrap:nowrap}
-  nav{width:auto;margin-inline-start:auto}
+  nav{width:auto;margin-inline-start:auto;flex-wrap:wrap;overflow:visible}
   main{padding:26px 24px 80px}
   .hero{padding:46px 36px}
   .hero h1{font-size:34px}
