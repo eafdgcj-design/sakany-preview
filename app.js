@@ -1,7 +1,7 @@
 import { db } from "./js/db.js";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, loadListing } from "./js/listings.js";
+import { loadHome, loadListing, uploadPhotos } from "./js/listings.js";
 import { loadMine } from "./js/provider.js";
 import { loadAdmin } from "./js/admin.js";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
