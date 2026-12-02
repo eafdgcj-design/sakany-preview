@@ -163,6 +163,33 @@
       <div id="adminReqs"></div>
     </div>
     <div class="card">
+      <h2>إضافة إعلان نيابة عن مالك</h2>
+      <p class="hint">لصاحب سكن مش عايز يعمل حساب. الإعلان بيتنشر معتمد، وبيانات التواصل بتتسجل هنا وبتظهر للطالب بعد الموافقة على طلبه.</p>
+      <form id="adminAddForm">
+        <label>عنوان الإعلان<input id="aaTitle" required placeholder="مثال: غرفة قريبة من المجمع النظري"></label>
+        <div class="cols">
+          <label>المنطقة<select id="aaArea"><option>قريب من المجمع النظري</option><option>قريب من المستشفى / المجمع العلمي</option><option>داخل دمنهور</option></select></label>
+          <label>نوع السكن<select id="aaType"><option>شقة كاملة</option><option>غرفة</option></select></label>
+        </div>
+        <div class="cols">
+          <label>نوع الإقامة<select id="aaRes"><option value="students">طلاب</option><option value="females">طالبات</option><option value="priority">أسبقية الحجز</option></select></label>
+          <label>السعر للسرير (جنيه)<input id="aaPrice" type="number" min="1" required></label>
+        </div>
+        <div class="cols">
+          <label>عدد الأسرة المتاحة<input id="aaBeds" type="number" min="1" value="1"></label>
+          <label>عدد الغرف<input id="aaRooms" type="number" min="1"></label>
+        </div>
+        <label>تفاصيل<textarea id="aaDetails" rows="2"></textarea></label>
+        <div class="cols">
+          <label>اسم صاحب السكن<input id="aaName" required></label>
+          <label>رقم الهاتف<input id="aaPhone" required inputmode="tel"></label>
+        </div>
+        <label>رقم واتساب (لو مختلف)<input id="aaWa" inputmode="tel"></label>
+        <button type="submit" class="full">نشر الإعلان</button>
+        <p class="msg" id="aaMsg"></p>
+      </form>
+    </div>
+    <div class="card">
       <h2>المستخدمون</h2>
       <p class="hint">آخر 100 حساب. الإيقاف بيمنع الحساب من إضافة إعلانات أو طلبات جديدة.</p>
       <div id="users"></div>
@@ -180,6 +207,32 @@
         <button id="readAll" class="ghost">تحديد الكل كمقروء</button>
       </div>
       <div id="notifList"></div>
+    </div>
+  </section>
+
+  <section id="view-how" hidden>
+    <div class="card">
+      <h2>كيف تعمل سَكَنِي</h2>
+      <p class="hint">سَكَنِي وسيط رقمي للربط بين الطلاب ومقدمي السكن في دمنهور. مجانية بالكامل، ومفيش عمولة ولا دفع داخل الموقع.</p>
+      <div class="amgrid" style="grid-template-columns:1fr">
+        <div class="am on"><span class="dot"></span>1. صاحب السكن يضيف إعلانه<small>بالصور والسعر وعدد الأسرة والمرافق</small></div>
+        <div class="am on"><span class="dot"></span>2. الإدارة تراجع الإعلان<small>عشان تضمن إن البيانات واضحة ومطابقة</small></div>
+        <div class="am on"><span class="dot"></span>3. الطالب يتصفح ويبعت طلب اهتمام<small>بعدد الأسرة وموعد الانتقال</small></div>
+        <div class="am on"><span class="dot"></span>4. الإدارة تتأكد من التوافر وتوافق<small>وبعد الموافقة بس تظهر بيانات التواصل</small></div>
+        <div class="am on"><span class="dot"></span>5. الاتفاق بين الطالب وصاحب السكن<small>المعاينة والتعاقد والدفع خارج المنصة</small></div>
+      </div>
+      <div class="notice" style="margin-top:12px">سَكَنِي مش بتضمن إتمام التأجير، ومفيش أي مبالغ بتتدفع من خلالها.</div>
+    </div>
+    <div class="card">
+      <h2>أسئلة شائعة</h2>
+      <h3>هل الخدمة مجانية؟</h3>
+      <p class="details">أيوه، مجانية بالكامل في المرحلة الحالية: مفيش رسوم إعلان ولا عمولة ولا حجز.</p>
+      <h3>هل بيانات التواصل ظاهرة للكل؟</h3>
+      <p class="details">لأ. رقم صاحب السكن بيظهر بس للطالب اللي طلبه اتوافق عليه، عشان نقلل الاتصالات العشوائية.</p>
+      <h3>كم طلب اهتمام أقدر أبعت؟</h3>
+      <p class="details">حالياً طلب واحد في نفس الوقت، وده حد بتحدده الإدارة ويمكن زيادته بعدين.</p>
+      <h3>أنا صاحب سكن ومش عايز أعمل حساب، أعمل إيه؟</h3>
+      <p class="details">تواصل معنا على واتساب والإدارة تقدر تضيف إعلانك نيابة عنك.</p>
     </div>
   </section>
 
@@ -204,6 +257,6 @@
 <a class="support" href="https://wa.me/201204311337" target="_blank" rel="noopener" title="تواصل مع الدعم">💬 تواصل معنا</a>
 <footer>سَكَنِي — نسخة تجريبية للاختبار التقني فقط</footer>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
