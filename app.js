@@ -78,7 +78,7 @@ function renderNav() {
     btn("home", "السكن المتاح") +
     (u ? btn("add", "إضافة سكن") : "") +
     (admin ? btn("admin", "لوحة الإدارة") : "") +
-    (u ? `<button data-view="out">${esc(state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
+    (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? "مقدم سكن" : "طالب"} · خروج</button>` : btn("auth", "دخول"));
   document.querySelectorAll("nav [data-view]").forEach((b) => (b.onclick = async () => {
     if (b.dataset.view === "out") { await db.auth.signOut(); return; }
     state.view = b.dataset.view; render();
