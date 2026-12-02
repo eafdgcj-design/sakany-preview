@@ -67,5 +67,6 @@ Storage: bucket `listings` - public read, authenticated upload, owner delete.
 - **Add a test account:** sign up on the site, then set `account_type` (and `role='admin'` for an admin) in the Supabase table editor.
 
 ## Status
+Test data removed on 2026-12-02 (banner + all test listings). The old rows are kept as JSON in the table `public._backup_20261202` (RLS on, no policies) if anything needs restoring. `SHOW_TEST_BANNER` in config.js controls the test banner.
 Done: details page, interest requests, admin review, provider dashboard (add/list/pause/resume/delete/incoming requests), notifications with triggers, profile page + my requests, admin users/settings/counters, design system (mobile-first).
 Next: admin-added listing on behalf of an owner, "كيف تعمل سكني" page, Google sign-in, final design polish, removing the test banner and test listings before real use.
