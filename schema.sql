@@ -297,3 +297,49 @@ end $$;
 drop trigger if exists trg_listing_status on public.listings;
 create trigger trg_listing_status after update on public.listings
   for each row execute function public.on_listing_status_changed();
+
+-- profiles: users may edit their own row; role/account_type are protected
+grant update on public.profiles to authenticated;
+drop policy if exists "user updates own profile" on public.profiles;
+drop policy if exists "admin updates profiles" on public.profiles;
+create policy "user updates own profile" on public.profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+create policy "admin updates profiles" on public.profiles for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.protect_profile_fields() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    new.role := old.role;
+    new.account_type := old.account_type;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_protect_profile on public.profiles;
+create trigger trg_protect_profile before update on public.profiles
+  for each row execute function public.protect_profile_fields();
+
+-- owner listing management: pause/resume, edits go back to review
+alter table public.listings drop constraint if exists listings_status_check;
+alter table public.listings add constraint listings_status_check check (status in ('pending','approved','rejected','paused'));
+drop policy if exists "owner updates own listing" on public.listings;
+create policy "owner updates own listing" on public.listings for update to authenticated
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create or replace function public.protect_listing_status() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    if new.status not in ('pending','paused') then
+      new.status := old.status;
+    end if;
+    if new.title is distinct from old.title or new.details is distinct from old.details
+       or new.price_egp is distinct from old.price_egp or new.photos is distinct from old.photos then
+      new.status := 'pending';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_protect_listing_status on public.listings;
+create trigger trg_protect_listing_status before update on public.listings
+  for each row execute function public.protect_listing_status();
