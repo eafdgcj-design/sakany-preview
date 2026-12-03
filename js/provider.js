@@ -1,8 +1,8 @@
-import { T } from "./texts.js?v=5";
+import { T } from "./texts.js?v=40";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card } from "./ui.js?v=6";
+import { card, toast, confirmDialog } from "./ui.js?v=40";
 
 export async function loadMine() {
   const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("featured", { ascending: false }).order("created_at", { ascending: false });
@@ -30,15 +30,18 @@ export async function loadMine() {
 
 export async function ownerSetStatus(id, status) {
   const { error } = await db.from("listings").update({ status }).eq("id", id).eq("owner_id", state.user.id);
-  if (error) { alert(T.js.admin_22 + error.message); return; }
+  if (error) { toast(T.js.admin_22 + error.message, "err"); return; }
+  toast(T.js.toast_saved, "ok");
   loadMine();
 }
 
 export async function ownerDelete(id) {
-  if (!confirm(T.js.provider_04)) return;
+  const ok = await confirmDialog({ title: T.js.ui_07, body: T.js.provider_04, yes: T.js.ui_yes, no: T.js.ui_no });
+  if (!ok) return;
   await db.from("interest_requests").delete().eq("listing_id", id);
   await db.from("listing_contacts").delete().eq("listing_id", id);
   const { error } = await db.from("listings").delete().eq("id", id).eq("owner_id", state.user.id);
-  if (error) { alert(T.js.provider_05 + error.message); return; }
+  if (error) { toast(T.js.provider_05 + error.message, "err"); return; }
+  toast(T.js.toast_saved, "ok");
   loadMine();
 }

@@ -1,7 +1,8 @@
-import { T } from "./texts.js?v=5";
+import { T } from "./texts.js?v=40";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
+import { toast } from "./ui.js?v=40";
 
 export function profileComplete() {
   const p = state.profile;
@@ -35,7 +36,9 @@ export async function loadProfileForm() {
     if (isProv) patch.provider_kind = $("pfKind").value;
     else { patch.college = $("pfCollege").value.trim(); patch.year_level = $("pfYear").value.trim(); }
     const { error } = await db.from("profiles").update(patch).eq("id", state.user.id);
-    if (error) { $("pfMsg").textContent = T.js.account_08 + error.message; return; }
+    if (error) { $("pfMsg").textContent = T.js.account_08 + error.message; $("pfMsg").className = "msg err"; return; }
+    $("pfMsg").textContent = T.js.toast_saved; $("pfMsg").className = "msg ok";
+    toast(T.js.toast_saved, "ok");
     await refreshApp();
   };
   if (isProv) { $("myReqsCard").hidden = true; }

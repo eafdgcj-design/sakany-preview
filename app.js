@@ -1,39 +1,126 @@
 import { db } from "./js/db.js";
 import "./js/lightbox.js";
-import "./js/fx.js?v=1";
+import "./js/fx.js?v=40";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, loadListing, uploadPhotos } from "./js/listings.js?v=8";
-import { loadMine } from "./js/provider.js?v=5";
-import { loadAdmin } from "./js/admin.js?v=5";
-import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js";
-import { loadProfileForm, profileComplete } from "./js/account.js";
-import { T, applyTexts } from "./js/texts.js?v=5";
+import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=40";
+import { loadMine } from "./js/provider.js?v=40";
+import { loadAdmin } from "./js/admin.js?v=40";
+import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=40";
+import { loadProfileForm, profileComplete } from "./js/account.js?v=40";
+import { toast } from "./js/ui.js?v=40";
+import { T, applyTexts } from "./js/texts.js?v=40";
+
+const IC = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>',
+  how: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.5.7c0 1.8-2.7 2.3-2.7 3.8"/><circle cx="12" cy="17" r=".5"/></svg>',
+  add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+  in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+};
+
+/* ---------- drawer ---------- */
+function openDrawer() {
+  $("drawer").classList.add("open");
+  $("drawer").setAttribute("aria-hidden", "false");
+  $("burger").setAttribute("aria-expanded", "true");
+  document.body.classList.add("drawer-open");
+}
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawer").setAttribute("aria-hidden", "true");
+  $("burger").setAttribute("aria-expanded", "false");
+  document.body.classList.remove("drawer-open");
+}
+$("burger").onclick = openDrawer;
+$("drawerClose").onclick = closeDrawer;
+$("drawerScrim").onclick = closeDrawer;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+/* ---------- hash routing ---------- */
+const VIEWS = ["home", "auth", "add", "admin", "listing", "account", "notifs", "how"];
+function toHash() {
+  if (state.view === "listing" && state.listingId) return "#/s/" + state.listingId;
+  return state.view === "home" ? "#/" : "#/" + state.view;
+}
+function fromHash() {
+  const h = location.hash.replace(/^#\/?/, "");
+  if (!h) return { view: "home" };
+  const [name, id] = h.split("/");
+  if (name === "s" && id) return { view: "listing", id };
+  if (VIEWS.includes(name)) return { view: name };
+  return { view: "home" };
+}
+let writingHash = false;
+function syncHash() {
+  const h = toHash();
+  if (location.hash !== h) { writingHash = true; location.hash = h; }
+}
+window.addEventListener("hashchange", () => {
+  if (writingHash) { writingHash = false; return; }
+  const t = fromHash();
+  if (t.view === state.view && (t.id || null) === (state.listingId || null) && t.view !== "listing") return;
+  if (t.id) state.listingId = t.id;
+  state.view = t.view;
+  closeDrawer();
+  render();
+  window.scrollTo(0, 0);
+});
+
+/* ---------- navigation ---------- */
+function go(view) {
+  if (view === "out") { db.auth.signOut(); return; }
+  state.view = view;
+  closeDrawer();
+  render();
+  window.scrollTo(0, 0);
+}
 
 function renderNav() {
   const u = state.user, admin = state.profile?.role === "admin";
-  const btn = (v, t) => `<button data-view="${v}" class="${state.view === v ? "active" : ""}">${t}</button>`;
-  $("nav").innerHTML =
-    btn("home", T.nav.available) +
-    btn("how", T.nav.how) +
-    (u ? btn("add", state.profile?.account_type === "provider" ? T.nav.addProvider : T.nav.add) : "") +
-    (u ? `<button data-view="notifs" class="bell ${state.view === "notifs" ? "active" : ""}">${T.nav.notifs} <span id="bellCount" class="badge" hidden></span></button>` : "") +
-    (admin ? btn("admin", T.nav.admin) : "") +
-    (u ? btn("account", T.nav.account) : "") +
-    (u ? `<button data-view="out">${state.profile?.account_type === "provider" ? T.nav.logoutProvider : T.nav.logoutStudent}</button>` : btn("auth", T.nav.login));
-  document.querySelectorAll("nav [data-view]").forEach((b) => (b.onclick = async () => {
-    if (b.dataset.view === "out") { await db.auth.signOut(); return; }
-    state.view = b.dataset.view; render();
-  }));
+  const isProv = state.profile?.account_type === "provider";
+  const items = [
+    ["home", T.nav.available, IC.home],
+    ["how", T.nav.how, IC.how],
+    ...(u ? [["add", isProv ? T.nav.addProvider : T.nav.add, IC.add]] : []),
+    ...(admin ? [["admin", T.nav.admin, IC.admin]] : []),
+    ...(u ? [["account", T.nav.account, IC.user]] : []),
+    ...(u ? [["out", isProv ? T.nav.logoutProvider : T.nav.logoutStudent, IC.out]] : [["auth", T.nav.login, IC.in]]),
+  ];
+  // desktop inline nav (no icons)
+  $("nav").innerHTML = items
+    .map(([v, t]) => `<button data-view="${v}" class="${state.view === v ? "active" : ""} ${v === "out" ? "out" : ""}">${t}</button>`)
+    .join("");
+  // mobile drawer nav (with icons)
+  $("drawerNav").innerHTML = items
+    .map(([v, t, ic]) => `<button data-view="${v}" class="${state.view === v ? "active" : ""} ${v === "out" ? "out" : ""} ${v === "auth" ? "cta-m" : ""}">${ic}<span>${t}</span></button>`)
+    .join("");
+  document.querySelectorAll("nav [data-view], #drawerNav [data-view]").forEach((b) => (b.onclick = () => go(b.dataset.view)));
+  // header bell
+  const bell = $("bellBtn");
+  bell.hidden = !u;
+  bell.classList.toggle("active", state.view === "notifs");
+  // drawer user card
+  const du = $("drawerUser");
+  if (u && state.profile) {
+    const name = state.profile.full_name || "";
+    du.hidden = false;
+    du.innerHTML = `<span class="avatar">${(name.trim()[0] || "س").toUpperCase()}</span><div><b>${name || T.nav.account}</b><span>${isProv ? T.opt.provider : T.opt.student}${admin ? " · " + T.js.admin_15 : ""}</span></div>`;
+  } else du.hidden = true;
 }
 
 function render() {
   const u = state.user;
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
-  ["home", "auth", "add", "admin", "listing", "account", "notifs", "how"].forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  if (!u && (state.view === "account" || state.view === "notifs")) state.view = "home";
+  VIEWS.forEach((v) => ($("view-" + v).hidden = state.view !== v));
   document.body.classList.toggle("authed", !!u);
   renderNav();
+  syncHash();
   if (state.view === "home") loadHome();
   if (state.view === "add" && u) loadMine();
   if (state.view === "admin") loadAdmin();
@@ -54,6 +141,8 @@ async function refresh() {
   }
   render();
 }
+
+$("bellBtn").onclick = () => go("notifs");
 
 $("toggleAuth").onclick = () => {
   state.mode = state.mode === "login" ? "signup" : "login";
@@ -90,7 +179,7 @@ $("authForm").onsubmit = async (e) => {
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("addSubmit");
-  if (!profileComplete()) { alert(T.js.app_10); state.view = "account"; render(); return; }
+  if (!profileComplete()) { toast(T.js.app_10, "err"); state.view = "account"; render(); return; }
   btn.disabled = true; btn.textContent = T.js.app_11;
   const files = Array.from($("photos").files || []);
   const paths = files.length ? await uploadPhotos(files) : [];
@@ -110,7 +199,7 @@ $("addForm").onsubmit = async (e) => {
     photos: paths,
   }).select("id").maybeSingle();
   btn.disabled = false; btn.textContent = T.js.app_12;
-  if (error) { alert(T.js.listings_36 + error.message); return; }
+  if (error) { toast(T.js.listings_36 + error.message, "err"); return; }
   if (ins && ins.id) {
     await db.from("listings").update({ status: "approved" }).eq("id", ins.id);
     await db.from("listing_contacts").upsert({
@@ -121,6 +210,7 @@ $("addForm").onsubmit = async (e) => {
     });
   }
   e.target.reset();
+  toast(T.js.toast_listing_sent, "ok");
   loadMine();
 };
 
@@ -144,7 +234,7 @@ $("adminAddForm").onsubmit = async (e) => {
     status: "pending",
   });
   btn.disabled = false;
-  if (error) { $("aaMsg").textContent = T.js.app_13 + error.message; return; }
+  if (error) { $("aaMsg").textContent = T.js.app_13 + error.message; $("aaMsg").className = "msg err"; return; }
   const { data: found } = await db.from("listings").select("id").eq("title", title).eq("owner_id", state.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (found && found.id) {
     await db.from("listings").update({ status: "approved" }).eq("id", found.id);
@@ -157,6 +247,8 @@ $("adminAddForm").onsubmit = async (e) => {
   }
   e.target.reset();
   $("aaMsg").textContent = T.js.app_14;
+  $("aaMsg").className = "msg ok";
+  toast(T.js.app_14, "ok");
   loadAdmin();
 };
 
@@ -166,6 +258,8 @@ if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
   const gb = $("googleBtn");
   if (gb) {
     gb.hidden = false;
+    $("orDiv").hidden = false;
+    gb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.2h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4L1.4 6.6C.5 8.4 0 10.1 0 12s.5 3.6 1.4 5.4z"/><path fill="#EA4335" d="M12 4.6c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9.9 15.2 0 12 0 7.4 0 3.2 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-5 6.8-5z"/></svg>' + T.auth.google;
     gb.onclick = () => db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
   }
 }
@@ -175,13 +269,16 @@ setInterval(() => { if (state.user) updateBell(); }, 30000);
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
   if (g === "browse") { if (state.view !== "home") { state.view = "home"; render(); } $("searchbar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  if (g === "how") { state.view = "how"; render(); window.scrollTo(0, 0); return; }
+  if (g === "how") { go("how"); return; }
   state.view = "auth"; render();
   if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
   window.scrollTo(0, 0);
 }));
 
-["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = loadHome));
+["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = renderHome));
+let priceTimer = null;
+$("fPrice").oninput = () => { clearTimeout(priceTimer); priceTimer = setTimeout(renderHome, 350); };
+$("searchGo").onclick = () => { renderHome(); $("listings").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
 // quick area chips: drive the same #fArea filter
 const chipBox = $("areaChips");
@@ -189,7 +286,7 @@ if (chipBox) {
   const areas = [["", T.opt.all], [T.opt.nearTheory, T.opt.nearTheory], [T.opt.nearHospital, T.opt.nearHospital], [T.opt.insideDamanhur, T.opt.insideDamanhur]];
   chipBox.innerHTML = areas.map(([v, t]) => `<button type="button" class="chip" data-area="${v}">${t}</button>`).join("");
   const syncChips = () => chipBox.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.area === $("fArea").value));
-  chipBox.onclick = (e) => { const c = e.target.closest(".chip"); if (!c) return; $("fArea").value = c.dataset.area; syncChips(); loadHome(); };
+  chipBox.onclick = (e) => { const c = e.target.closest(".chip"); if (!c) return; $("fArea").value = c.dataset.area; syncChips(); renderHome(); };
   $("fArea").addEventListener("change", syncChips);
   syncChips();
 }
@@ -210,10 +307,20 @@ if (chipBox) {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 }
-document.querySelectorAll("[data-scroll]").forEach((b) => (b.onclick = () => { const t = document.getElementById(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }));
-
-$("fPrice").oninput = loadHome;
+// subnav: scroll + active state
+document.querySelectorAll("[data-scroll]").forEach((b) => (b.onclick = () => {
+  b.closest(".subnav")?.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+  b.classList.add("on");
+  const t = document.getElementById(b.dataset.scroll);
+  if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
 
 db.auth.onAuthStateChange(() => refresh());
 
+// boot: honor a deep link like #/s/<listing-id>
+{
+  const t = fromHash();
+  if (t.id) state.listingId = t.id;
+  state.view = t.view;
+}
 refresh();

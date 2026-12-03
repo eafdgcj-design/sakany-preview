@@ -1,16 +1,32 @@
-import { T } from "./texts.js?v=5";
+import { T } from "./texts.js?v=40";
 import { db } from "./db.js";
-import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
-import { state, rerender, refreshApp } from "./state.js";
-import { card, amenityGrid } from "./ui.js?v=6";
+import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
+import { state, rerender } from "./state.js";
+import { card, amenityGrid, toast } from "./ui.js?v=40";
 
 const EMPTY_ICON = '<svg class="empty-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30L32 10l24 20"/><path d="M14 26v28h36V26"/><path d="M26 54V38a6 6 0 0 1 12 0v16"/></svg>';
+const SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 
-export async function loadHome() {
+let cache = { ts: 0, data: null };
+
+export async function loadHome(force = false) {
+  if (cache.data && !force && Date.now() - cache.ts < 60000) { renderHome(); return; }
   const { data, error } = await db.from("listings").select("*").eq("status", "approved").order("featured", { ascending: false }).order("featured_at", { ascending: false, nullsFirst: false }).order("created_at");
-  if (error) { $("resCount").textContent = ""; $("listings").innerHTML = `<div class="empty rich">${EMPTY_ICON}<b>${T.js.listings_01}</b><button type="button" class="ghost" id="retryHome">إعادة المحاولة</button></div>`; const rb = $("retryHome"); if (rb) rb.onclick = loadHome; return; }
+  if (error) {
+    $("resCount").textContent = "";
+    $("listings").innerHTML = `<div class="empty rich">${EMPTY_ICON}<b>${T.js.listings_01}</b><button type="button" class="ghost" id="retryHome">إعادة المحاولة</button></div>`;
+    const rb = $("retryHome");
+    if (rb) rb.onclick = () => loadHome(true);
+    return;
+  }
+  cache = { ts: Date.now(), data: data || [] };
+  renderHome();
+}
+
+export function renderHome() {
+  if (!cache.data) { loadHome(); return; }
   const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
-  const shown = (data || []).filter((l) =>
+  const shown = cache.data.filter((l) =>
     (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
   const filtered = !!(area || type || res || max);
   $("resCount").textContent = shown.length ? shown.length + " نتيجة" : "";
@@ -26,6 +42,7 @@ export function bindOpen() {
   document.querySelectorAll("[data-open]").forEach((el) => (el.onclick = (e) => {
     if (e.target.closest("button")) return;
     state.listingId = el.dataset.open; state.view = "listing"; rerender();
+    window.scrollTo(0, 0);
   }));
 }
 
@@ -53,7 +70,7 @@ export async function loadListing() {
   let interestHtml = "";
   if (!u) {
     interestHtml = `<p class="hint">${T.js.listings_07}</p>
-      <button class="full" data-view="auth">${T.js.listings_08}</button>`;
+      <button class="full primary" data-view="auth">${T.js.listings_08}</button>`;
   } else if (!isStudent) {
     interestHtml = `<p class="hint">${T.js.listings_09}</p>`;
   } else if (mine) {
@@ -112,22 +129,22 @@ export async function loadListing() {
       <span>${T.js.listings_31} ${fmtDate(l.created_at)}</span>
     </div>
     <p class="details">${l.details ? esc(l.details) : T.js.listings_32}</p>
-    <h3>${T.js.listings_33}</h3>
+    <h3 class="sec-t">${T.js.listings_33}</h3>
     ${amenityGrid(l)}
-    <h3>الموقع</h3>
+    <h3 class="sec-t">${T.js.listings_37}</h3>
     <div class="locbox"><div class="locic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>${esc(l.area)}</b><span>دمنهور، البحيرة</span></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.area + " دمنهور")}">افتح في الخرائط</a></div>
     ${isTest(l) ? `<div class="notice">${T.js.listings_34}</div>` : ""}
     </div>
     <aside class="dside">
-    <div class="price big">${esc(l.price_egp)} ${T.js.listings_28}</div>
-    <h3>${T.js.admin_05}</h3>
+    <div class="price big">${esc(l.price_egp)} <small>${T.js.listings_28}</small></div>
+    <h3 class="sec-t">${T.js.admin_05}</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
-    <p class="policy">${T.js.listings_35}</p>
+    <p class="policy">${SHIELD_ICON}<span>${T.js.listings_35}</span></p>
     </aside>
     </div>
   </div>`;
-  document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); }));
+  document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); window.scrollTo(0, 0); }));
   const ga = $("gallAll");
   if (ga) ga.onclick = () => { const first = document.querySelector("#listingDetail .gallery img"); if (first) first.click(); };
   const f = $("interestForm");
@@ -137,6 +154,8 @@ export async function loadListing() {
 export async function sendInterest(e) {
   e.preventDefault();
   const beds = +$("reqBeds").value;
+  const btn = e.target.querySelector("button[type=submit]");
+  if (btn) { btn.disabled = true; btn.textContent = T.js.app_11; }
   const { error } = await db.from("interest_requests").insert({
     listing_id: state.listingId,
     student_id: state.user.id,
@@ -144,7 +163,13 @@ export async function sendInterest(e) {
     move_in: $("reqMove").value,
     note: $("interestNote").value.trim() || null,
   });
-  if (error) { $("interestMsg").textContent = T.js.listings_36 + error.message; return; }
+  if (error) {
+    $("interestMsg").textContent = T.js.listings_36 + error.message;
+    $("interestMsg").className = "msg err";
+    if (btn) { btn.disabled = false; btn.textContent = T.js.listings_25; }
+    return;
+  }
+  toast(T.js.toast_interest_sent, "ok");
   loadListing();
 }
 

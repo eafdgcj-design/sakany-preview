@@ -1,4 +1,4 @@
-import { T } from "./texts.js?v=5";
+import { T } from "./texts.js?v=40";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 const IC = {
@@ -7,12 +7,53 @@ const IC = {
   door: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r=".8"/></svg>',
   cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+  err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r=".5"/></svg>',
 };
+
+/* ---------- toasts ---------- */
+export function toast(msg, type = "info") {
+  const box = document.getElementById("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast " + (type === "err" ? "err" : type === "ok" ? "ok" : "");
+  el.innerHTML = `${type === "err" ? IC.err : type === "ok" ? IC.ok : IC.info}<span>${esc(msg)}</span><button type="button" aria-label="إغلاق">✕</button>`;
+  el.querySelector("button").onclick = () => el.remove();
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 400); }, 4200);
+}
+
+/* ---------- confirm modal ---------- */
+export function confirmDialog({ title, body, yes, no }) {
+  return new Promise((resolve) => {
+    const m = document.getElementById("modal");
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").textContent = body;
+    const yesBtn = document.getElementById("modalYes");
+    const noBtn = document.getElementById("modalNo");
+    yesBtn.textContent = yes || T.js.ui_yes || "تأكيد";
+    noBtn.textContent = no || T.js.ui_no || "إلغاء";
+    m.hidden = false;
+    requestAnimationFrame(() => m.classList.add("open"));
+    const done = (v) => {
+      m.classList.remove("open");
+      setTimeout(() => { m.hidden = true; }, 250);
+      yesBtn.onclick = noBtn.onclick = null;
+      resolve(v);
+    };
+    yesBtn.onclick = () => done(true);
+    noBtn.onclick = () => done(false);
+    m.onclick = (e) => { if (e.target === m) done(false); };
+  });
+}
 
 export function card(l, opts = {}) {
   const np = (l.photos || []).length;
   const cover = np ? `<img class="p1" src="${photoUrl(l.photos[0])}" alt="${esc(l.title)}" loading="lazy" decoding="async">${np > 1 ? `<img class="p2" src="${photoUrl(l.photos[1])}" alt="" loading="lazy" decoding="async">` : ""}` : `<span class="nophoto">${T.js.ui_01}</span>`;
-  const ams = AMENITIES.filter(([k]) => (l.amenities || {})[k] === true).slice(0, 4).map(([, label]) => `<i>${label}</i>`).join("");
+  const onAms = AMENITIES.filter(([k]) => (l.amenities || {})[k] === true);
+  const ams = onAms.slice(0, 3).map(([, label]) => `<i>${label}</i>`).join("") + (onAms.length > 3 ? `<i class="more">+${onAms.length - 3}</i>` : "");
   const showTags = opts.status || isTest(l);
   return `<div class="lcard${opts.clickable ? " clickable" : ""}${l.featured ? " featured" : ""}"${opts.clickable ? ` data-open="${l.id}"` : ""}>
     <div class="limg">${cover}${l.featured ? `<span class="fbadge">★ ${T.featured.badge}</span>` : ""}

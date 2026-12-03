@@ -1,8 +1,8 @@
-import { T } from "./texts.js?v=5";
+import { T } from "./texts.js?v=40";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card } from "./ui.js?v=6";
+import { card, toast } from "./ui.js?v=40";
 
 export async function loadAdmin() {
   const { data: all } = await db.from("listings").select("status");
@@ -27,7 +27,7 @@ export async function loadAdmin() {
   document.querySelectorAll("[data-feature]").forEach((b) => (b.onclick = async () => {
     b.disabled = true;
     const { error } = await db.from("listings").update({ featured: b.dataset.on === "1" }).eq("id", b.dataset.feature);
-    if (error) alert(T.js.admin_22 + error.message);
+    if (error) toast(T.js.admin_22 + error.message, "err");
     loadAdmin();
   }));
   document.querySelectorAll("[data-approve]").forEach((b) => (b.onclick = () => setStatus(b.dataset.approve, "approved")));
@@ -81,7 +81,7 @@ export async function loadUsers() {
     : `<div class="empty">${T.js.admin_21}</div>`;
   document.querySelectorAll("[data-toggle-user]").forEach((b) => (b.onclick = async () => {
     const { error } = await db.from("profiles").update({ is_active: b.dataset.active === "1" }).eq("id", b.dataset.toggleUser);
-    if (error) alert(T.js.admin_22 + error.message);
+    if (error) toast(T.js.admin_22 + error.message, "err");
     loadUsers();
   }));
 }
@@ -99,17 +99,19 @@ export async function loadSettings() {
     const rows = Array.from(document.querySelectorAll("[data-set]")).map((i) => ({ key: i.dataset.set, value: i.value.trim() }));
     const { error } = await db.from("platform_settings").upsert(rows, { onConflict: "key" });
     $("setMsg").textContent = error ? T.js.account_08 + error.message : T.js.admin_24;
+    $("setMsg").className = error ? "msg err" : "msg ok";
+    if (!error) toast(T.js.admin_24, "ok");
   };
 }
 
 export async function decideRequest(id, status) {
   const { error } = await db.from("interest_requests").update({ status, decided_at: new Date().toISOString(), decided_by: state.user.id }).eq("id", id);
-  if (error) alert(T.js.admin_22 + error.message);
+  if (error) toast(T.js.admin_22 + error.message, "err");
   loadAdmin();
 }
 
 export async function setStatus(id, status) {
   const { error } = await db.from("listings").update({ status }).eq("id", id);
-  if (error) alert(T.js.admin_22 + error.message);
+  if (error) toast(T.js.admin_22 + error.message, "err");
   loadAdmin();
 }

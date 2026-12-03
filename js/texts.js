@@ -37,6 +37,7 @@ export const T = {
   },
   home: {
     heroTitle: "سكن الطلاب المغتربين في دمنهور",
+    heroTitleHtml: "سكن الطلاب المغتربين في <span class=\"hl\">دمنهور</span>",
     heroSub: "من المالك للطالب مباشرة، من غير سمسرة ولا وسطاء.",
     chipFree: "مجاني بالكامل",
     chipNoCommission: "من غير عمولة",
@@ -47,6 +48,7 @@ export const T = {
     floatDirect: "من المالك مباشرة",
   },
   filter: {
+    search: "ابحث",
     area: "المنطقة",
     type: "نوع السكن",
     residence: "نوع الإقامة",
@@ -270,6 +272,12 @@ export const T = {
     listings_34: "ده إعلان تجريبي للاختبار — مش سكن حقيقي ومفيش عنوان أو رقم حقيقي فيه.",
     listings_35: "إرسال الطلب مش حجز مؤكد. الإدارة بتراجع الطلب وبتتأكد من توافر السكن عند المالك، وبعد الموافقة بس بتظهر بيانات التواصل.",
     listings_36: "تعذر الإرسال: ",
+    listings_37: "الموقع",
+    toast_listing_sent: "تم إرسال إعلانك — هيظهر للطلاب بعد مراجعة الإدارة.",
+    toast_interest_sent: "تم إرسال طلب اهتمامك بنجاح.",
+    toast_saved: "تم الحفظ.",
+    ui_yes: "تأكيد الحذف",
+    ui_no: "إلغاء",
     notifs_01: "تعذر تحميل الإشعارات:",
     notifs_02: "فتح",
     notifs_03: "لا توجد إشعارات.",
@@ -335,6 +343,10 @@ export function applyTexts(root = document) {
   root.querySelectorAll("[data-t]").forEach((el) => {
     const v = t(el.dataset.t);
     if (typeof v === "string") el.textContent = v;
+  });
+  root.querySelectorAll("[data-t-html]").forEach((el) => {
+    const v = t(el.dataset.tHtml);
+    if (typeof v === "string") el.innerHTML = v;
   });
   root.querySelectorAll("[data-t-ph], [data-t-placeholder]").forEach((el) => {
     const v = t(el.dataset.tPh || el.dataset.tPlaceholder);

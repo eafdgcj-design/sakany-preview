@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-t="meta.title"></title>
+<meta name="description" content="سَكَنِي — منصة سكن الطلاب المغتربين في دمنهور. من المالك للطالب مباشرة، من غير سمسرة ولا وسطاء ولا عمولة.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="سَكَنِي | Sakany — سكن الطلاب في دمنهور">
+<meta property="og:description" content="من المالك للطالب مباشرة، من غير سمسرة ولا وسطاء. تصفح السكن المتاح وابعت طلب اهتمام.">
+<meta property="og:image" content="logo.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://wdphdezkayebdmmujivb.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#081a33">
-<link rel="stylesheet" href="style.css?v=33">
+<meta name="theme-color" content="#072a45">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <header>
@@ -16,8 +26,31 @@
     <img src="logo.jpg" alt="شعار سكني" data-t-alt="brand.logoAlt" class="logo-img">
     <div class="brand-name"><span data-t="brand.name">سَكَنِي</span><small>Sakany</small></div>
   </div>
+  <button type="button" class="icbtn" id="bellBtn" hidden title="الإشعارات" aria-label="الإشعارات">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <span id="bellCount" class="badge" hidden></span>
+  </button>
   <nav id="nav"></nav>
+  <button type="button" class="icbtn" id="burger" title="القائمة" aria-label="القائمة" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
 </header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <div class="drawer-panel" role="dialog" aria-label="القائمة">
+    <div class="drawer-head">
+      <img src="logo.jpg" alt="" class="logo-img">
+      <div class="brand-name"><span>سَكَنِي</span><small>Sakany</small></div>
+      <button type="button" class="icbtn" id="drawerClose" style="margin-inline-start:auto" aria-label="إغلاق القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-user" id="drawerUser" hidden></div>
+    <nav id="drawerNav"></nav>
+  </div>
+</div>
+
 <div class="banner" id="testBanner" data-t="test.banner"></div>
 
 <main>
@@ -27,7 +60,7 @@
       <div class="hero-pattern" aria-hidden="true"></div>
       <div class="hero-copy">
         <span class="hero-eyebrow"><i></i>منصة السكن الطلابي في دمنهور</span>
-        <h1 data-t="home.heroTitle"></h1>
+        <h1 data-t-html="home.heroTitleHtml">سكن الطلاب المغتربين في دمنهور</h1>
         <p data-t="home.heroSub"></p>
         <div class="hero-cta">
           <button type="button" class="cta primary" data-go="browse">تصفح السكن المتاح</button>
@@ -45,8 +78,11 @@
       </div>
     </div>
     <div class="searchbar" id="searchbar">
-      <div class="sb-head"><b>ابحث عن سكنك</b><span>فلتر حسب المنطقة والنوع والسعر</span></div>
-    <div class="filters">
+      <div class="sb-head">
+        <span class="sb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <div><b>ابحث عن سكنك</b><span>فلتر حسب المنطقة والنوع والسعر</span></div>
+      </div>
+    <div class="filters with-go">
       <label><span data-t="filter.area">المنطقة</span><select id="fArea">
           <option value="" data-t="opt.all"></option>
           <option data-t="opt.nearTheory"></option>
@@ -70,18 +106,19 @@
       </label>
       <label><span data-t="filter.maxPrice">أقصى سعر (جنيه/شهر)</span><input type="number" id="fPrice" min="1" placeholder="مثال: 1500" data-t-placeholder="filter.maxPricePh">
       </label>
+      <div class="sb-go"><button type="button" id="searchGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span data-t="filter.search">ابحث</span></button></div>
     </div>
       <div class="chips" id="areaChips" role="group" aria-label="مناطق سريعة"></div>
     </div>
     <div class="results-head"><h2>السكن المتاح</h2><span class="rescount" id="resCount" aria-live="polite"></span></div>
     <div id="listings" class="grid"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div>
-    <section class="trust" id="homeTrust">
+    <section class="trust" id="homeTrust" data-rv>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><b>من غير عمولة</b><span>الاتفاق مباشرة بين الطالب وصاحب السكن</span></div></div>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>بيانات تواصل محمية</b><span>الرقم بيظهر بعد الموافقة على طلبك بس</span></div></div>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 15h4"/></svg><div><b>تفاصيل واضحة</b><span>السعر والمنطقة والأسرة والمرافق في كل إعلان</span></div></div>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg><div><b>مصممة للموبايل</b><span>كل حاجة من التليفون بسهولة وسرعة</span></div></div>
     </section>
-    <section class="sec" id="homeSteps">
+    <section class="sec" id="homeSteps" data-rv>
       <div class="sec-head"><span class="eyebrow">كيف تعمل</span><h2>من البحث للاتفاق في أربع خطوات</h2><p>سَكَنِي وسيط رقمي، والاتفاق النهائي بينك وبين صاحب السكن.</p></div>
       <div class="steps">
         <div class="step"><div><b>صاحب السكن يضيف إعلانه</b><small>بالصور والسعر وعدد الأسرة والمرافق</small></div></div>
@@ -90,7 +127,7 @@
         <div class="step"><div><b>الاتفاق بين الطالب وصاحب السكن</b><small>المعاينة والتعاقد والدفع خارج المنصة</small></div></div>
       </div>
     </section>
-    <div class="cta-band guest-only">
+    <div class="cta-band guest-only" data-rv>
       <div class="band-photo" aria-hidden="true"></div><div class="hero-pattern" aria-hidden="true"></div>
       <h2>جاهز تلاقي سكنك؟</h2>
       <p>أنشئ حسابك مجانًا وابعت طلب اهتمام للسكن اللي يناسبك.</p>
@@ -112,8 +149,9 @@
         </label>
         <button type="submit" id="authSubmit" class="full" data-t="auth.submitLogin"></button>
       </form>
-      <p class="msg" id="msg"></p>
-      <button type="button" id="googleBtn" class="ghost full" hidden data-t="auth.google"></button>
+      <p class="msg err" id="msg"></p>
+      <div class="or" id="orDiv" hidden>أو</div>
+      <button type="button" id="googleBtn" class="gbtn full" hidden data-t="auth.google"></button>
       <button id="toggleAuth" class="link" data-t="auth.toSignup"></button>
     </div>
   </section>
@@ -314,11 +352,24 @@
     <div class="foot-brand"><div class="brand"><img src="logo.jpg" alt="" class="logo-img"><div class="brand-name"><span data-t="brand.name">سَكَنِي</span><small>Sakany</small></div></div>
       <p data-t="footer.tagline">منصة سكن طلابي في دمنهور</p></div>
     <div class="foot-col"><b>المنصة</b><button type="button" class="flink" data-go="browse">السكن المتاح</button><button type="button" class="flink" data-go="how">كيف تعمل سَكَنِي؟</button></div>
-    <div class="foot-col"><b>تواصل معنا</b><a class="flink" href="https://wa.me/201204311337" target="_blank" rel="noopener">واتساب الدعم</a></div>
+    <div class="foot-col"><b>تواصل معنا</b><a class="flink" href="https://wa.me/201204311337" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>واتساب الدعم</a><a class="flink" href="https://www.facebook.com/profile.php?id=61595594272917" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.7-1.6h1.6V3.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.6H7.7V13h2.7v8z"/></svg>صفحتنا على فيسبوك</a></div>
   </div>
   <div class="foot-note" data-t="footer.note"></div>
 </footer>
+
+<div id="toasts" aria-live="polite"></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <b id="modalTitle"></b>
+    <p id="modalBody"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalYes" class="reject"></button>
+      <button type="button" id="modalNo" class="ghost"></button>
+    </div>
+  </div>
+</div>
+
 <script src="config.js?v=11"></script>
-<script type="module" src="app.js?v=31"></script>
+<script type="module" src="app.js?v=40"></script>
 </body>
 </html>
