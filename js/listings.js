@@ -1,8 +1,9 @@
-import { T } from "./texts.js?v=40";
+import { T } from "./texts.js?v=41";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender } from "./state.js";
-import { card, amenityGrid, toast } from "./ui.js?v=40";
+import { card, amenityGrid, toast } from "./ui.js?v=41";
+import { viewingHtml, bindViewing } from "./viewing.js?v=41";
 
 const EMPTY_ICON = '<svg class="empty-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30L32 10l24 20"/><path d="M14 26v28h36V26"/><path d="M26 54V38a6 6 0 0 1 12 0v16"/></svg>';
 const SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
@@ -140,11 +141,13 @@ export async function loadListing() {
     <h3 class="sec-t">${T.js.admin_05}</h3>
     ${interestHtml}
     <p class="msg" id="interestMsg"></p>
+    ${viewingHtml(l.id, l.title, false)}
     <p class="policy">${SHIELD_ICON}<span>${T.js.listings_35}</span></p>
     </aside>
     </div>
   </div>`;
   document.querySelectorAll("#listingDetail [data-view]").forEach((b) => (b.onclick = () => { state.view = b.dataset.view; rerender(); window.scrollTo(0, 0); }));
+  bindViewing(box);
   const ga = $("gallAll");
   if (ga) ga.onclick = () => { const first = document.querySelector("#listingDetail .gallery img"); if (first) first.click(); };
   const f = $("interestForm");

@@ -512,3 +512,17 @@ footer .brand-name small{color:var(--teal)}
   .reveal{opacity:1;transform:none}
   .hero-bg{transform:none!important}
 }
+
+/* private viewing */
+.pv{margin-top:var(--s-3)}
+.pv-toggle{background:var(--amber);color:var(--amber-ink);font-weight:800}
+.pv-toggle:hover{background:var(--amber-600);color:#fff}
+.pv-body{margin-top:var(--s-3);background:var(--sky-50);border:1px solid var(--sky-100);border-radius:var(--r-sm);padding:var(--s-4)}
+.pv-text{font-size:.88rem;line-height:1.9;color:var(--ink-2);margin:0 0 var(--s-3)}
+.pv-text b{color:var(--navy-800)}
+.pv-form{display:flex;flex-direction:column;gap:var(--s-3)}
+.pv-form label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-2)}
+.pv-form .wa-send{background:#1fa855;box-shadow:0 8px 18px -8px rgba(31,168,85,.6)}
+.pv-form .wa-send:hover{background:#178a45}
+.pv-home{padding:var(--s-5);margin-top:var(--s-5);max-width:640px;margin-inline:auto}
+@media (min-width:1000px){.steps.s3{grid-template-columns:repeat(3,1fr)}}

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#072a45">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <header>
@@ -63,11 +63,10 @@
         <h1 data-t-html="home.heroTitleHtml">سكن الطلاب المغتربين في دمنهور</h1>
         <p data-t="home.heroSub"></p>
         <div class="hero-cta">
-          <button type="button" class="cta primary" data-go="browse">تصفح السكن المتاح</button>
-          <button type="button" class="cta glass guest-only" data-go="signup">إنشاء حساب</button>
-          <button type="button" class="cta glass guest-only" data-go="login">تسجيل الدخول</button>
+          <button type="button" class="cta primary" data-go="viewing">احجز معاينة خاصة</button>
+          <button type="button" class="cta glass" data-go="browse">تصفح السكن المتاح</button>
         </div>
-        <div class="hero-chips"><span data-t="home.chipFree"></span><span data-t="home.chipNoCommission"></span><span data-t="home.chipArea"></span></div>
+        <div class="hero-chips"><span>بنروح الشقة بدالك</span><span>فيديو + تقرير مفصّل</span><span>مفيش سمسار في النص</span></div>
       </div>
       <div class="hero-arch" aria-hidden="true">
         <div class="arch-frame"><div class="arch-photo"></div></div>
@@ -110,6 +109,15 @@
     </div>
       <div class="chips" id="areaChips" role="group" aria-label="مناطق سريعة"></div>
     </div>
+    <section class="sec" id="homeSteps" data-rv>
+      <div class="sec-head"><span class="eyebrow">إزاي بتشتغل</span><h2>المعاينة الخاصة في ٣ خطوات</h2><p>إحنا عنيك في الشقة، وانت مكانك.</p></div>
+      <div class="steps s3">
+        <div class="step"><div><b>احجز معاينة خاصة</b><small>اختار الشقة وابعت بياناتك على واتساب</small></div></div>
+        <div class="step"><div><b>بنروح الشقة بدالك</b><small>بنصوّرها كاملة ونشوف المنطقة حواليها</small></div></div>
+        <div class="step"><div><b>يوصلك فيديو وتقرير</b><small>الخدمات القريبة، حيوية ولا مقطوعة، والأمان</small></div></div>
+      </div>
+      <div class="card pv-home" id="pvHome"></div>
+    </section>
     <div class="results-head"><h2>السكن المتاح</h2><span class="rescount" id="resCount" aria-live="polite"></span></div>
     <div id="listings" class="grid"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div>
     <section class="trust" id="homeTrust" data-rv>
@@ -118,15 +126,7 @@
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 15h4"/></svg><div><b>تفاصيل واضحة</b><span>السعر والمنطقة والأسرة والمرافق في كل إعلان</span></div></div>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg><div><b>مصممة للموبايل</b><span>كل حاجة من التليفون بسهولة وسرعة</span></div></div>
     </section>
-    <section class="sec" id="homeSteps" data-rv>
-      <div class="sec-head"><span class="eyebrow">كيف تعمل</span><h2>من البحث للاتفاق في أربع خطوات</h2><p>سَكَنِي وسيط رقمي، والاتفاق النهائي بينك وبين صاحب السكن.</p></div>
-      <div class="steps">
-        <div class="step"><div><b>صاحب السكن يضيف إعلانه</b><small>بالصور والسعر وعدد الأسرة والمرافق</small></div></div>
-        <div class="step"><div><b>الطالب يتصفح ويبعت طلب اهتمام</b><small>بعدد الأسرة وموعد الانتقال</small></div></div>
-        <div class="step"><div><b>الإدارة تتأكد من التوافر وتوافق</b><small>وبعد الموافقة بس تظهر بيانات التواصل</small></div></div>
-        <div class="step"><div><b>الاتفاق بين الطالب وصاحب السكن</b><small>المعاينة والتعاقد والدفع خارج المنصة</small></div></div>
-      </div>
-    </section>
+    
     <div class="cta-band guest-only" data-rv>
       <div class="band-photo" aria-hidden="true"></div><div class="hero-pattern" aria-hidden="true"></div>
       <h2>جاهز تلاقي سكنك؟</h2>
@@ -370,6 +370,6 @@
 </div>
 
 <script src="config.js?v=11"></script>
-<script type="module" src="app.js?v=40"></script>
+<script type="module" src="app.js?v=41"></script>
 </body>
 </html>

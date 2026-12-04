@@ -1,4 +1,4 @@
-import { T } from "./texts.js?v=40";
+import { T } from "./texts.js?v=41";
 import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
 
 const IC = {

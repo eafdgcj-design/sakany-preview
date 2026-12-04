@@ -1,8 +1,8 @@
-import { T } from "./texts.js?v=40";
+import { T } from "./texts.js?v=41";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card, toast, confirmDialog } from "./ui.js?v=40";
+import { card, toast, confirmDialog } from "./ui.js?v=41";
 
 export async function loadMine() {
   const { data } = await db.from("listings").select("*").eq("owner_id", state.user.id).order("featured", { ascending: false }).order("created_at", { ascending: false });

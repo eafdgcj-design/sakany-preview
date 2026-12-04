@@ -1,8 +1,8 @@
-import { T } from "./texts.js?v=40";
+import { T } from "./texts.js?v=41";
 import { db } from "./db.js";
 import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
 import { state, rerender, refreshApp } from "./state.js";
-import { card, toast } from "./ui.js?v=40";
+import { card, toast } from "./ui.js?v=41";
 
 export async function loadAdmin() {
   const { data: all } = await db.from("listings").select("status");

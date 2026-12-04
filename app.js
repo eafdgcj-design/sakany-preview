@@ -1,15 +1,16 @@
 import { db } from "./js/db.js";
+import { viewingHtml, bindViewing, scrollToViewing } from "./js/viewing.js?v=41";
 import "./js/lightbox.js";
-import "./js/fx.js?v=40";
+import "./js/fx.js?v=41";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=40";
-import { loadMine } from "./js/provider.js?v=40";
-import { loadAdmin } from "./js/admin.js?v=40";
-import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=40";
-import { loadProfileForm, profileComplete } from "./js/account.js?v=40";
-import { toast } from "./js/ui.js?v=40";
-import { T, applyTexts } from "./js/texts.js?v=40";
+import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=41";
+import { loadMine } from "./js/provider.js?v=41";
+import { loadAdmin } from "./js/admin.js?v=41";
+import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=41";
+import { loadProfileForm, profileComplete } from "./js/account.js?v=41";
+import { toast } from "./js/ui.js?v=41";
+import { T, applyTexts } from "./js/texts.js?v=41";
 
 const IC = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>',
@@ -266,10 +267,12 @@ if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
 if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
 
+const pvh = $("pvHome"); if (pvh) { pvh.innerHTML = viewingHtml("home", "", true); bindViewing(pvh); }
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
   if (g === "browse") { if (state.view !== "home") { state.view = "home"; render(); } $("searchbar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (g === "how") { go("how"); return; }
+  if (g === "viewing") { if (state.view !== "home") { state.view = "home"; render(); } setTimeout(scrollToViewing, 60); return; }
   state.view = "auth"; render();
   if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
   window.scrollTo(0, 0);
