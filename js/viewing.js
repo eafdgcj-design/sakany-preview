@@ -2,7 +2,7 @@
 // The booking form builds a WhatsApp message to the team number.
 import { esc, $ } from "./util.js";
 
-const WA = "201204311337";
+const WA = "201080776894";
 
 export function viewingHtml(id, apt, open) {
   return `<div class="pv" id="pv-${id}">

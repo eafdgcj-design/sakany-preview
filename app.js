@@ -1,5 +1,5 @@
 import { db } from "./js/db.js";
-import { viewingHtml, bindViewing, scrollToViewing } from "./js/viewing.js?v=41";
+import { viewingHtml, bindViewing, scrollToViewing } from "./js/viewing.js?v=42";
 import "./js/lightbox.js";
 import "./js/fx.js?v=41";
 import { $ } from "./js/util.js";
