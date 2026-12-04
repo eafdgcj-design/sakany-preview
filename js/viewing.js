@@ -14,7 +14,7 @@ export function viewingHtml(id, apt, open) {
         <label>رقم التليفون<input class="input" name="p" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></label>
         <label>الشقة<input class="input" name="a" value="${esc(apt || "")}" placeholder="اسم الإعلان أو المنطقة"></label>
         <label>ملاحظات<textarea class="input" name="m" rows="2" placeholder="أي حاجة تحب نركز عليها في المعاينة"></textarea></label>
-        <button type="submit" class="full wa-send">ابعت الحجز على واتساب</button>
+        <a class="btn full wa-send" target="_blank" rel="noopener" href="https://wa.me/${WA}">ابعت الحجز على واتساب</a>
         <p class="msg err pv-msg"></p>
       </form>
     </div>
@@ -27,15 +27,18 @@ export function bindViewing(root) {
     pv.dataset.bound = "1";
     const tg = pv.querySelector(".pv-toggle"), body = pv.querySelector(".pv-body");
     tg.onclick = () => { const o = body.hidden; body.hidden = !o; tg.setAttribute("aria-expanded", String(o)); };
-    pv.querySelector(".pv-form").onsubmit = (e) => {
-      e.preventDefault();
-      const f = e.target, v = (k) => f.elements[k].value.trim();
-      const msg = pv.querySelector(".pv-msg");
-      const phone = v("p").replace(/[^\d+]/g, "");
-      if (!v("n") || phone.replace(/\D/g, "").length < 8) { msg.textContent = "اكتب اسمك ورقم تليفون صحيح."; return; }
-      msg.textContent = "";
-      const text = ["طلب حجز معاينة خاصة", "الاسم: " + v("n"), "الرقم: " + phone, "الشقة: " + (v("a") || "-"), "ملاحظات: " + (v("m") || "-")].join("\n");
-      window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    const form = pv.querySelector(".pv-form"), link = pv.querySelector(".wa-send"), msg = pv.querySelector(".pv-msg");
+    const build = () => {
+      const v = (k) => form.elements[k].value.trim();
+      const text = ["طلب حجز معاينة خاصة", "الاسم: " + v("n"), "الرقم: " + v("p"), "الشقة: " + (v("a") || "-"), "ملاحظات: " + (v("m") || "-")].join("\n");
+      link.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
+    };
+    form.addEventListener("input", build); build();
+    form.onsubmit = (e) => e.preventDefault();
+    link.onclick = (e) => {
+      const ok = form.elements.n.value.trim() && form.elements.p.value.replace(/\D/g, "").length >= 8;
+      if (!ok) { e.preventDefault(); msg.textContent = "اكتب اسمك ورقم تليفون صحيح."; return; }
+      msg.textContent = ""; build();
     };
   });
 }
