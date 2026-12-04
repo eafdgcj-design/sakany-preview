@@ -1,5 +1,4 @@
 import { db } from "./js/db.js";
-import { viewingHtml, bindViewing, scrollToViewing } from "./js/viewing.js?v=43";
 import "./js/lightbox.js";
 import "./js/fx.js?v=41";
 import { $ } from "./js/util.js";
@@ -267,12 +266,10 @@ if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
 if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
 
-const pvh = $("pvHome"); if (pvh) { pvh.innerHTML = viewingHtml("home", "", true); bindViewing(pvh); }
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
   if (g === "browse") { if (state.view !== "home") { state.view = "home"; render(); } $("searchbar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (g === "how") { go("how"); return; }
-  if (g === "viewing") { if (state.view !== "home") { state.view = "home"; render(); } setTimeout(scrollToViewing, 60); return; }
   state.view = "auth"; render();
   if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
   window.scrollTo(0, 0);
