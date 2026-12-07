@@ -176,9 +176,83 @@ export async function sendInterest(e) {
   loadListing();
 }
 
+/* ---------- photo compression before upload ----------
+   Phone cameras give 3–8 MB photos and the site serves the original file
+   to every visitor, so shrink each photo to max 1600px and re-encode it as
+   JPEG until it is at or under ~300 KB. Anything that cannot be decoded
+   (HEIC on older browsers, corrupt files) is uploaded untouched, exactly as
+   before, and a result that would not be smaller is discarded. */
+const PHOTO_MAX_BYTES = 300 * 1024;
+const PHOTO_MAX_DIM = 1600;
+const PHOTO_TYPES = /^image\/(jpeg|jpg|png|webp)$/i;
+
+function canvasToBlob(canvas, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+}
+
+function decodeFallback(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    img.src = url;
+  });
+}
+
+async function decodePhoto(file) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      return { src: bmp, w: bmp.width, h: bmp.height, close: () => bmp.close && bmp.close() };
+    } catch { /* fall through to the <img> path */ }
+  }
+  const img = await decodeFallback(file);
+  return { src: img, w: img.naturalWidth, h: img.naturalHeight, close: () => {} };
+}
+
+export async function compressPhoto(file) {
+  if (!file || !PHOTO_TYPES.test(file.type || "")) return null;
+  if (file.size <= PHOTO_MAX_BYTES) return null;
+  let decoded;
+  try { decoded = await decodePhoto(file); } catch { return null; }
+  if (!decoded.w || !decoded.h) { decoded.close(); return null; }
+  const scale = Math.min(1, PHOTO_MAX_DIM / Math.max(decoded.w, decoded.h));
+  let w = Math.max(1, Math.round(decoded.w * scale));
+  let h = Math.max(1, Math.round(decoded.h * scale));
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { decoded.close(); return null; }
+  let blob = null;
+  for (let round = 0; round < 3; round++) {
+    canvas.width = w;
+    canvas.height = h;
+    ctx.fillStyle = "#fff"; /* JPEG has no alpha channel */
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(decoded.src, 0, 0, w, h);
+    for (const q of [0.82, 0.72, 0.62, 0.55]) {
+      blob = await canvasToBlob(canvas, q);
+      if (!blob) break;
+      if (blob.size <= PHOTO_MAX_BYTES) break;
+    }
+    if (blob && blob.size <= PHOTO_MAX_BYTES) break;
+    w = Math.max(1, Math.round(w * 0.8));
+    h = Math.max(1, Math.round(h * 0.8));
+  }
+  decoded.close();
+  if (!blob || blob.size >= file.size) return null;
+  const base = ((file.name || "photo").replace(/\.[^.]+$/, "").slice(0, 40)) || "photo";
+  return new File([blob], base + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+}
+
 export async function uploadPhotos(files) {
   const paths = [];
-  for (const f of files) {
+  for (const original of files) {
+    let f = original;
+    try {
+      const smaller = await compressPhoto(original);
+      if (smaller) f = smaller;
+    } catch { /* upload the original */ }
     const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const path = `${state.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error } = await db.storage.from("listings").upload(path, f, { cacheControl: "3600", upsert: false });

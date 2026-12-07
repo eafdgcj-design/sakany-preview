@@ -3,7 +3,7 @@ import "./js/lightbox.js";
 import "./js/fx.js?v=41";
 import { $ } from "./js/util.js";
 import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=41";
+import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=43";
 import { loadMine } from "./js/provider.js?v=41";
 import { loadAdmin } from "./js/admin.js?v=41";
 import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=41";
