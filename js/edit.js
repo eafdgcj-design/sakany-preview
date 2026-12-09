@@ -1,10 +1,10 @@
 // Listing edit page: the provider fixes their own listing, the admin fixes any listing.
 // An owner edit goes back to "pending" (the database trigger enforces it); an admin edit keeps the status.
-import { db } from "./db.js";
-import { $, esc, AMENITIES, AREAS, RESIDENCE, photoUrl } from "./util.js?v=53";
-import { state, rerender } from "./state.js";
-import { toast } from "./ui.js?v=53";
-import { uploadPhotos } from "./listings.js?v=53";
+import { db } from "./db.js?v=54";
+import { $, esc, AMENITIES, AREAS, RESIDENCE, photoUrl } from "./util.js?v=54";
+import { state, rerender } from "./state.js?v=54";
+import { toast } from "./ui.js?v=54";
+import { uploadPhotos } from "./listings.js?v=54";
 
 let editing = null;
 

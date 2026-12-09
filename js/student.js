@@ -1,8 +1,8 @@
 // لوحة الطالب: quick numbers + latest interest requests + my roommate ads.
-import { db } from "./db.js";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js?v=53";
-import { state, rerender } from "./state.js";
-import { myRoommatePosts, roommateQuota, openRoommateForm } from "./roommates.js";
+import { db } from "./db.js?v=54";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js?v=54";
+import { state, rerender } from "./state.js?v=54";
+import { myRoommatePosts, roommateQuota, openRoommateForm } from "./roommates.js?v=54";
 
 export async function loadStudent() {
   const box = $("studentDash");
