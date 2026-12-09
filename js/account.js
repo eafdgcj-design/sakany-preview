@@ -1,9 +1,9 @@
 // حسابي: بياناتي، طلباتي (٤ حالات + ملاحظة الإدارة + بيانات التواصل بعد الموافقة)، والتحقق بخطوتين.
-import { db } from "./db.js?v=54";
-import { $, esc, reqLabels, MOVE_IN, PROVIDER_KIND, fmtDate, normPhone } from "./util.js?v=54";
-import { state, rerender, refreshApp } from "./state.js?v=54";
-import { toast } from "./ui.js?v=54";
-import { renderMfaCard } from "./mfa.js?v=54";
+import { db } from "./db.js?v=55";
+import { $, esc, reqLabels, MOVE_IN, PROVIDER_KIND, fmtDate, normPhone } from "./util.js?v=55";
+import { state, rerender, refreshApp } from "./state.js?v=55";
+import { toast } from "./ui.js?v=55";
+import { renderMfaCard } from "./mfa.js?v=55";
 
 export function profileComplete() {
   const p = state.profile;

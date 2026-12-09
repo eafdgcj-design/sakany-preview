@@ -1,9 +1,9 @@
 // لوحة الإدارة: طلبات الاهتمام (٤ حالات + ملاحظة + سجل تواصل)، الإعلانات، شريك سكن، المستخدمون، الإعدادات.
-import { db } from "./db.js?v=54";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js?v=54";
-import { state, rerender } from "./state.js?v=54";
-import { card, toast } from "./ui.js?v=54";
-import { applySupportLinks, getSettings } from "./settings.js?v=54";
+import { db } from "./db.js?v=55";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js?v=55";
+import { state, rerender } from "./state.js?v=55";
+import { card, toast } from "./ui.js?v=55";
+import { applySupportLinks, getSettings } from "./settings.js?v=55";
 
 let reqFilter = "pending";
 let lstFilter = "pending";

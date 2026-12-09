@@ -1,5 +1,5 @@
-import { T } from "./texts.js?v=54";
-import { SUPABASE_URL } from "./db.js?v=54";
+import { T } from "./texts.js?v=55";
+import { SUPABASE_URL } from "./db.js?v=55";
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const labels = { pending: T.js.util_01, approved: T.js.util_02, rejected: T.js.util_03, paused: T.js.util_04 };
