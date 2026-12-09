@@ -1,20 +1,20 @@
-import { db } from "./js/db.js?v=55";
+import { db } from "./js/db.js?v=56";
 import "./js/lightbox.js";
-import "./js/fx.js?v=55";
-import { $ } from "./js/util.js?v=55";
-import { state, setHooks, rerender, refreshApp } from "./js/state.js?v=55";
-import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=55";
-import { loadMine } from "./js/provider.js?v=55";
-import { loadAdmin, adminAddListing } from "./js/admin.js?v=55";
-import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=55";
-import { loadProfileForm, profileComplete, sendReset, submitNewPassword } from "./js/account.js?v=55";
-import { loadRoommates, renderRoommates, loadRoommate, renderRoommateForm } from "./js/roommates.js?v=55";
-import { loadStudent } from "./js/student.js?v=55";
-import { loadEdit } from "./js/edit.js?v=55";
-import { mfaRequired, renderMfaGate } from "./js/mfa.js?v=55";
-import { applySupportLinks, getSettings } from "./js/settings.js?v=55";
-import { toast } from "./js/ui.js?v=55";
-import { T, applyTexts } from "./js/texts.js?v=55";
+import "./js/fx.js?v=56";
+import { $ } from "./js/util.js?v=56";
+import { state, setHooks, rerender, refreshApp } from "./js/state.js?v=56";
+import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=56";
+import { loadMine } from "./js/provider.js?v=56";
+import { loadAdmin, adminAddListing } from "./js/admin.js?v=56";
+import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=56";
+import { loadProfileForm, profileComplete, sendReset, submitNewPassword } from "./js/account.js?v=56";
+import { loadRoommates, renderRoommates, loadRoommate, renderRoommateForm } from "./js/roommates.js?v=56";
+import { loadStudent } from "./js/student.js?v=56";
+import { loadEdit } from "./js/edit.js?v=56";
+import { mfaRequired, renderMfaGate } from "./js/mfa.js?v=56";
+import { applySupportLinks, getSettings } from "./js/settings.js?v=56";
+import { toast } from "./js/ui.js?v=56";
+import { T, applyTexts } from "./js/texts.js?v=56";
 
 const IC = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>',

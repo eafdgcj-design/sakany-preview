@@ -1,9 +1,9 @@
 // لوحة مقدم السكن: إعلاناتي (تعديل/إيقاف/حذف + ملاحظة الإدارة) والطلبات المقبولة فقط.
-import { db } from "./db.js?v=55";
-import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=55";
-import { state, rerender } from "./state.js?v=55";
-import { card, toast, confirmDialog } from "./ui.js?v=55";
-import { getSettings, num } from "./settings.js?v=55";
+import { db } from "./db.js?v=56";
+import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=56";
+import { state, rerender } from "./state.js?v=56";
+import { card, toast, confirmDialog } from "./ui.js?v=56";
+import { getSettings, num } from "./settings.js?v=56";
 
 export async function loadMine() {
   const [s, { data }] = await Promise.all([

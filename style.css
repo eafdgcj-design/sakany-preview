@@ -756,3 +756,5 @@ h1,h2,h3,.hero h1,.sec-head h2,.results-head h2,.listing-detail h2,.cta-band h2,
 .gcard > i{font-style:normal;font-size:1.5rem;color:#fff;opacity:.85;transition:transform .18s var(--ease)}
 .gcard:hover > i{transform:translateX(-4px)}
 .viewing-note{margin:var(--s-4) 0 0;color:var(--muted);font-size:var(--fs-sm);background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:var(--s-3) var(--s-4);text-align:center}
+@media(min-width:900px){.gateway{margin-top:var(--s-5)}}
+.sec + .results-head, .grid + .sec{margin-top:var(--s-7)}

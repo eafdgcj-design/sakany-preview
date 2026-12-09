@@ -1,6 +1,6 @@
 // All user-facing Arabic copy lives here. Nothing else in the site should hold a visible sentence.
 // Change a sentence in one place: edit the value below, push, done.
-// Usage in JS:  import { T, t } from "./texts.js?v=55";  T.auth.google  /  t("auth.google")
+// Usage in JS:  import { T, t } from "./texts.js?v=56";  T.auth.google  /  t("auth.google")
 // Usage in HTML: <button data-t="auth.google">fallback text</button> (data-t-ph for placeholder,
 //                data-t-title for title, data-t-alt for alt). applyTexts() fills them at boot.
 
