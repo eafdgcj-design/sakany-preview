@@ -1,4 +1,4 @@
-import { T } from "./texts.js?v=50";
+import { T } from "./texts.js?v=51";
 import { SUPABASE_URL } from "./db.js";
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
