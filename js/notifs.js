@@ -1,6 +1,6 @@
 import { T } from "./texts.js?v=41";
 import { db } from "./db.js";
-import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js?v=51";
+import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js?v=52";
 import { state, rerender, refreshApp } from "./state.js";
 
 export async function updateBell() {
