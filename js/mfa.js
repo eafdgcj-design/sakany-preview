@@ -1,7 +1,7 @@
 // التحقق بخطوتين (TOTP / تطبيق المصادقة) — Supabase Auth MFA.
 // TOTP works on the Supabase free plan; SMS/phone MFA needs the paid Advanced MFA add-on.
 import { db } from "./db.js";
-import { $, esc } from "./util.js";
+import { $, esc } from "./util.js?v=50";
 import { toast } from "./ui.js?v=50";
 
 async function factors() {

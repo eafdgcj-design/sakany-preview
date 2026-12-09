@@ -736,3 +736,4 @@ h1,h2,h3,.hero h1,.sec-head h2,.results-head h2,.listing-detail h2,.cta-band h2,
 .mfa-qr{width:180px;height:180px;background:#fff;border:1px solid var(--sand-200);border-radius:var(--r);padding:var(--s-2);align-self:center}
 .quick{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-4)}
 .stats.small .stat b{font-size:var(--fs-lg)}
+.gateway + .searchbar{margin-top:var(--s-3)}

@@ -1,7 +1,7 @@
 // شريك سكن: student roommate ads (Base44 parity).
 // Students and admins see the contact numbers; providers and guests never do.
 import { db } from "./db.js";
-import { $, esc, fmtDate, photoUrl, AREAS, POST_KIND, GENDER, POST_STATUS, waLink, telLink } from "./util.js";
+import { $, esc, fmtDate, photoUrl, AREAS, POST_KIND, GENDER, POST_STATUS, waLink, telLink } from "./util.js?v=50";
 import { state, rerender } from "./state.js";
 import { toast, confirmDialog } from "./ui.js?v=50";
 import { uploadPhotos } from "./listings.js?v=50";

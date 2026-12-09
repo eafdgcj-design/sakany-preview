@@ -1,6 +1,6 @@
 // لوحة الإدارة: طلبات الاهتمام (٤ حالات + ملاحظة + سجل تواصل)، الإعلانات، شريك سكن، المستخدمون، الإعدادات.
 import { db } from "./db.js";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js?v=50";
 import { state, rerender } from "./state.js";
 import { card, toast } from "./ui.js?v=50";
 import { applySupportLinks, getSettings } from "./settings.js";

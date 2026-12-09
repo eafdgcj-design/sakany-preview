@@ -1,6 +1,6 @@
 import { T } from "./texts.js?v=50";
 import { db } from "./db.js";
-import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
+import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js?v=50";
 import { state, rerender } from "./state.js";
 import { card, amenityGrid, toast } from "./ui.js?v=50";
 import { viewingHtml, bindViewing } from "./viewing.js?v=50";

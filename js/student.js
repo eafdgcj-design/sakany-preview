@@ -1,6 +1,6 @@
 // لوحة الطالب: quick numbers + latest interest requests + my roommate ads.
 import { db } from "./db.js";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js?v=50";
 import { state, rerender } from "./state.js";
 import { myRoommatePosts, roommateQuota, openRoommateForm } from "./roommates.js";
 
