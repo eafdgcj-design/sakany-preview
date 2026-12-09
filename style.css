@@ -718,3 +718,21 @@ footer .brand-name small{color:var(--teal-600)}
 :root{--font-h:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
 h1,h2,h3,.hero h1,.sec-head h2,.results-head h2,.listing-detail h2,.cta-band h2,.stat b,.price,.price.big,.brand-name,.drawer-user .avatar,.step::before{font-weight:700}
 .hero h1{letter-spacing:-.2px}
+
+/* ---------- v50: roommate ads, admin notes, 2FA ---------- */
+.gateway{display:grid;gap:var(--s-4);margin:var(--s-7) 0 var(--s-5)}
+.gcard{display:flex;flex-direction:column;gap:var(--s-2);text-align:start;background:var(--sand-50);border:1px solid var(--sand-200);border-radius:var(--r-lg);padding:var(--s-5);box-shadow:var(--e-1);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.gcard:hover{transform:translateY(-2px);box-shadow:var(--e-2)}
+.gcard b{font-family:var(--font-h);font-size:var(--fs-lg);color:var(--navy-800)}
+.gcard span{color:var(--muted);font-size:var(--fs-sm);line-height:1.7}
+.gcard i{font-style:normal;color:var(--teal-600);font-weight:700;font-size:var(--fs-sm)}
+@media(min-width:720px){.gateway{grid-template-columns:1fr 1fr}}
+.adminnote{margin-top:var(--s-2);background:var(--sand-100);border-inline-start:3px solid var(--amber);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);font-size:var(--fs-sm);color:var(--ink-2)}
+.adminrow{margin-top:calc(-1 * var(--s-3));margin-bottom:var(--s-5);background:var(--sand-50);border:1px dashed var(--sand-200);border-radius:var(--r);padding:var(--s-3)}
+.rmthumbs{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:var(--s-2) 0}
+.rmthumb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--muted)}
+.rmthumb img{width:84px;height:64px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--sand-200)}
+.mfa-enroll{margin-top:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
+.mfa-qr{width:180px;height:180px;background:#fff;border:1px solid var(--sand-200);border-radius:var(--r);padding:var(--s-2);align-self:center}
+.quick{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-4)}
+.stats.small .stat b{font-size:var(--fs-lg)}
