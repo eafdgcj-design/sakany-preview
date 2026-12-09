@@ -1,6 +1,6 @@
 // Private viewing ("معاينة خاصة"): frontend only. No database writes.
 // The booking form builds a WhatsApp message to the team number.
-import { esc, $ } from "./util.js?v=52";
+import { esc, $ } from "./util.js?v=53";
 
 const WA = "201080776894";
 

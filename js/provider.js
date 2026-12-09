@@ -1,8 +1,8 @@
 // لوحة مقدم السكن: إعلاناتي (تعديل/إيقاف/حذف + ملاحظة الإدارة) والطلبات المقبولة فقط.
 import { db } from "./db.js";
-import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=52";
+import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=53";
 import { state, rerender } from "./state.js";
-import { card, toast, confirmDialog } from "./ui.js?v=52";
+import { card, toast, confirmDialog } from "./ui.js?v=53";
 import { getSettings, num } from "./settings.js";
 
 export async function loadMine() {
