@@ -1,9 +1,10 @@
 // لوحة الإدارة: طلبات الاهتمام (٤ حالات + ملاحظة + سجل تواصل)، الإعلانات، شريك سكن، المستخدمون، الإعدادات.
-import { db } from "./db.js?v=56";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js?v=56";
-import { state, rerender } from "./state.js?v=56";
-import { card, toast } from "./ui.js?v=56";
-import { applySupportLinks, getSettings } from "./settings.js?v=56";
+import { db } from "./db.js?v=57";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, PROVIDER_KIND, SETTING_LABELS, POST_STATUS, GENDER, POST_KIND, AREAS } from "./util.js?v=57";
+import { state, rerender } from "./state.js?v=57";
+import { loadListingNotes, saveListingNote, loadRoommateNotes, saveRoommateNote } from "./notes.js?v=57";
+import { card, toast } from "./ui.js?v=57";
+import { applySupportLinks, getSettings } from "./settings.js?v=57";
 
 let reqFilter = "pending";
 let lstFilter = "pending";
@@ -123,12 +124,13 @@ async function loadListings() {
   $("lstFilters").innerHTML = LST_TABS.map(([k, label]) =>
     `<button type="button" class="chip${lstFilter === k ? " on" : ""}" data-lf="${k}">${label}${k === "all" ? "" : ` (${counts[k] || 0})`}</button>`).join("");
   document.querySelectorAll("[data-lf]").forEach((b) => (b.onclick = () => { lstFilter = b.dataset.lf; loadListings(); }));
+  const srvLstNotes = await loadListingNotes(rows.map((l) => l.id));
   const shown = lstFilter === "all" ? rows : rows.filter((l) => l.status === lstFilter);
   $("adminListings").innerHTML = shown.length
     ? shown.map((l) => `${card(l, { status: true, admin: true, feature: l.status === "approved" })}
         <div class="req adminrow">
           <label>ملاحظة الإدارة (تُرسل لصاحب الإعلان)
-            <input data-lnote="${l.id}" value="${esc(lstNotes[l.id] ?? l.admin_note ?? "")}" placeholder="سبب الرفض أو ملاحظة للمقدم">
+            <input data-lnote="${l.id}" value="${esc(lstNotes[l.id] ?? srvLstNotes[l.id] ?? "")}" placeholder="سبب الرفض أو ملاحظة للمقدم">
           </label>
           <div class="actions">
             ${l.status !== "approved" ? `<button class="approve" data-lst="${l.id}" data-to="approved">اعتماد</button>` : ""}
@@ -150,10 +152,10 @@ async function loadListings() {
 }
 
 export async function setStatus(id, status) {
-  const patch = { status };
-  if (lstNotes[id] !== undefined) patch.admin_note = lstNotes[id];
-  const { error } = await db.from("listings").update(patch).eq("id", id);
+  const noteErr = await saveListingNote(id, lstNotes[id]);
+  const { error } = await db.from("listings").update({ status }).eq("id", id);
   if (error) { toast("تعذر تنفيذ العملية: " + error.message, "err"); return; }
+  if (noteErr) toast("تم تحديث الحالة، لكن ملاحظة الإدارة لم تُحفظ: " + noteErr.message, "err");
   delete lstNotes[id];
   toast(status === "approved" ? "تم اعتماد الإعلان" : status === "rejected" ? "تم رفض الإعلان" : "تم إيقاف الإعلان", "ok");
   loadStats(); loadListings();
@@ -169,6 +171,7 @@ async function loadRoommatesAdmin() {
   $("rmFiltersAdmin").innerHTML = tabs.map(([k, label]) =>
     `<button type="button" class="chip${rmFilter === k ? " on" : ""}" data-rmf="${k}">${label}${k === "all" ? "" : ` (${counts[k] || 0})`}</button>`).join("");
   document.querySelectorAll("[data-rmf]").forEach((b) => (b.onclick = () => { rmFilter = b.dataset.rmf; loadRoommatesAdmin(); }));
+  const srvRmNotes = await loadRoommateNotes(rows.map((p) => p.id));
   const shown = rmFilter === "all" ? rows : rows.filter((p) => p.status === rmFilter);
   $("adminRoommates").innerHTML = shown.length
     ? shown.map((p) => `<div class="req">
@@ -177,7 +180,7 @@ async function loadRoommatesAdmin() {
         <div class="date">${esc(POST_KIND[p.post_kind] || "")} · ${esc(p.area)} · ${p.bed_price ? esc(p.bed_price) + " جنيه · " : ""}${esc(p.partners_needed)} شريك</div>
         ${p.description ? `<div class="details">${esc(p.description)}</div>` : ""}
         <label>ملاحظة الإدارة (اختياري)
-          <input data-rmnote="${p.id}" value="${esc(rmNotes[p.id] ?? p.admin_note ?? "")}" placeholder="سبب الرفض أو ملاحظة للطالب">
+          <input data-rmnote="${p.id}" value="${esc(rmNotes[p.id] ?? srvRmNotes[p.id] ?? "")}" placeholder="سبب الرفض أو ملاحظة للطالب">
         </label>
         <div class="actions">
           ${p.status !== "approved" ? `<button class="approve" data-rm="${p.id}" data-to="approved">اعتماد</button>` : ""}
@@ -191,10 +194,10 @@ async function loadRoommatesAdmin() {
 }
 
 async function decideRoommate(id, status) {
-  const patch = { status };
-  if (rmNotes[id] !== undefined) patch.admin_note = rmNotes[id];
-  const { error } = await db.from("roommate_posts").update(patch).eq("id", id);
+  const noteErr = await saveRoommateNote(id, rmNotes[id]);
+  const { error } = await db.from("roommate_posts").update({ status }).eq("id", id);
   if (error) { toast("تعذر تنفيذ العملية: " + error.message, "err"); return; }
+  if (noteErr) toast("تم تحديث الإعلان، لكن ملاحظة الإدارة لم تُحفظ: " + noteErr.message, "err");
   delete rmNotes[id];
   toast("تم تحديث إعلان شريك السكن", "ok");
   loadStats(); loadRoommatesAdmin();

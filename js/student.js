@@ -1,8 +1,9 @@
 // لوحة الطالب: quick numbers + latest interest requests + my roommate ads.
-import { db } from "./db.js?v=56";
-import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js?v=56";
-import { state, rerender } from "./state.js?v=56";
-import { myRoommatePosts, roommateQuota, openRoommateForm } from "./roommates.js?v=56";
+import { db } from "./db.js?v=57";
+import { $, esc, fmtDate, reqLabels, MOVE_IN, POST_STATUS } from "./util.js?v=57";
+import { state, rerender } from "./state.js?v=57";
+import { myRoommatePosts, roommateQuota, openRoommateForm } from "./roommates.js?v=57";
+import { loadRoommateNotes } from "./notes.js?v=57";
 
 export async function loadStudent() {
   const box = $("studentDash");
@@ -14,6 +15,7 @@ export async function loadStudent() {
     roommateQuota(),
   ]);
   const rows = reqs || [];
+  const postNotes = await loadRoommateNotes(posts.map((p) => p.id));
   const accepted = rows.filter((r) => r.status === "accepted").length;
   const open = rows.filter((r) => r.status === "pending" || r.status === "reviewing").length;
   const ids = [...new Set(rows.map((r) => r.listing_id))];
@@ -55,7 +57,7 @@ export async function loadStudent() {
         <b>${esc(p.title)}</b>
         <span class="tag ${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(POST_STATUS[p.status] || p.status)}</span>
         <div class="date">${p.bed_price ? esc(p.bed_price) + " جنيه · " : ""}${esc(p.partners_needed)} شريك مطلوب</div>
-        ${p.admin_note ? `<div class="adminnote">ملاحظة الإدارة: ${esc(p.admin_note)}</div>` : ""}
+        ${postNotes[p.id] ? `<div class="adminnote">ملاحظة الإدارة: ${esc(postNotes[p.id])}</div>` : ""}
         <div class="actions"><button class="ghost" data-edit-post="${p.id}">تعديل</button></div>
       </div>`).join("") : `<div class="empty">لم تنشر إعلان بحث عن شريك سكن بعد.<div class="actions"><button class="ghost" id="quickPost2">أضف إعلانك</button></div></div>`}
     </div>`;

@@ -1,7 +1,7 @@
 // Platform settings, cached per page load. The support WhatsApp number lives here
 // (never printed as text in the UI, only inside the wa.me link).
-import { db } from "./db.js?v=56";
-import { normPhone } from "./util.js?v=56";
+import { db } from "./db.js?v=57";
+import { normPhone } from "./util.js?v=57";
 
 const DEFAULTS = {
   max_listings_per_provider: 2,

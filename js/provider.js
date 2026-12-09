@@ -1,9 +1,10 @@
-// لوحة مقدم السكن: إعلاناتي (تعديل/إيقاف/حذف + ملاحظة الإدارة) والطلبات المقبولة فقط.
-import { db } from "./db.js?v=56";
-import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=56";
-import { state, rerender } from "./state.js?v=56";
-import { card, toast, confirmDialog } from "./ui.js?v=56";
-import { getSettings, num } from "./settings.js?v=56";
+// لوحة مقدم السكن: إعلاناتي (تعديل/إيقاف/حذف + ملاحظة الإدارة) وكل الطلبات على إعلاناتي، بأرقام الطالب بعد الموافقة بس.
+import { db } from "./db.js?v=57";
+import { $, esc, labels, reqLabels, MOVE_IN, fmtDate } from "./util.js?v=57";
+import { state, rerender } from "./state.js?v=57";
+import { card, toast, confirmDialog } from "./ui.js?v=57";
+import { getSettings, num } from "./settings.js?v=57";
+import { loadListingNotes } from "./notes.js?v=57";
 
 export async function loadMine() {
   const [s, { data }] = await Promise.all([
@@ -23,8 +24,9 @@ export async function loadMine() {
   }
   const submit = $("addSubmit");
   if (submit) { submit.disabled = left <= 0; submit.textContent = left > 0 ? "أرسل الإعلان للمراجعة" : "وصلت للحد المسموح"; }
+  const notes = await loadListingNotes(rows.map((l) => l.id));
   $("mine").innerHTML = rows.length
-    ? rows.map((l) => card(l, { status: true, owner: true, note: true })).join("")
+    ? rows.map((l) => card({ ...l, admin_note: notes[l.id] }, { status: true, owner: true, note: true })).join("")
     : `<div class="empty">${T_providerEmpty()}</div>`;
   document.querySelectorAll("[data-pause]").forEach((b) => (b.onclick = () => ownerSetStatus(b.dataset.pause, "paused")));
   document.querySelectorAll("[data-resume]").forEach((b) => (b.onclick = () => ownerSetStatus(b.dataset.resume, "pending")));
@@ -39,7 +41,7 @@ async function loadIncoming(listings) {
   const ids = listings.map((l) => l.id);
   if (!ids.length) { $("incoming").innerHTML = `<div class="empty">مفيش إعلانات، فمفيش طلبات.</div>`; return; }
   const { data: reqs } = await db.from("interest_requests").select("*").in("listing_id", ids).order("created_at", { ascending: false });
-  const approved = (reqs || []).filter((r) => r.status === "accepted");
+  const approved = reqs || [];
   const titles = Object.fromEntries(listings.map((l) => [l.id, l.title]));
   const students = {};
   for (const r of approved) {
@@ -51,13 +53,13 @@ async function loadIncoming(listings) {
     ? approved.map((r) => {
       const st = students[r.id] || {};
       return `<div class="req">
-        <div class="rowhead"><b>${esc(titles[r.listing_id] || "")}</b><span class="tag accepted">${reqLabels.accepted}</span></div>
+        <div class="rowhead"><b>${esc(titles[r.listing_id] || "")}</b><span class="tag ${r.status}">${esc(reqLabels[r.status] || r.status)}</span></div>
         <div class="who">${esc(st.full_name || "طالب")}${st.college ? " · " + esc(st.college) : ""}${st.year_level ? " / " + esc(st.year_level) : ""}</div>
         <div class="date">${r.beds_requested ? esc(r.beds_requested) + " سرير · " : ""}${r.whole_apartment ? "الشقة كاملة · " : ""}${esc(MOVE_IN[r.move_in] || "")} · ${fmtDate(r.created_at)}</div>
         ${r.note ? `<div class="details">${esc(r.note)}</div>` : ""}
       </div>`;
     }).join("")
-    : `<div class="empty">مفيش طلبات مقبولة على إعلاناتك. الطلبات بتظهر هنا بعد موافقة الإدارة فقط.</div>`;
+    : `<div class="empty">مفيش طلبات على إعلاناتك لسه.</div>`;
 }
 
 export async function ownerSetStatus(id, status) {
